@@ -1,9 +1,9 @@
 {
   "name": "atelier-01-boutique",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": { "node": ">=22.9" },
   "scripts": { "start": "node --env-file-if-exists=.env server.mjs" },
-  "dependencies": { "nodemailer": "^8.0.0" }
+  "dependencies": { "nodemailer": "^10.6.1" }
 }

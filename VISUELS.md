@@ -2,6 +2,8 @@
 
 Les deux fichiers ont été créés avec l’outil ImageGen intégré. Ils illustrent des produits fictifs.
 
+Les trois films du lookbook ont été montés avec FFmpeg à partir de ces visuels. Ils utilisent des mouvements de cadrage et, pour les vêtements et les accessoires, un fondu entre les deux plans. Les MP4 et leurs affiches se trouvent dans `docs/assets/` sous les noms `film-rue`, `film-coupes` et `film-accessoires`.
+
 - Héros de la boutique. `docs/assets/hero.jpg`  
   Use case: ads-marketing. Generate one landscape 3:2 editorial fashion photograph for an independent streetwear collection. Late-afternoon sun and deep shadows in a brutalist concrete parking structure in Casablanca. A stylish adult male model in a loose black heavy cotton hoodie, olive cargo trousers and plain low-top sneakers stands comfortably next to a squared concrete pillar, hands by his sides, looking off-camera. Place him in the right third, head fully visible, roughly three-quarter body. On the left, real dark charcoal concrete architecture and shadow provide quiet negative space for white browser typography. Contrasty analog 35mm texture, warm tobacco mid-tones, muted olive shadows. Premium real photography, understated streetwear, carefully tailored composition. No visible brands, graphics, words, watermarks, or overlays.
 - Planche de quatre produits. `docs/assets/products.jpg`  
