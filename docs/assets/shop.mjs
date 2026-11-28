@@ -11,6 +11,7 @@ let cart = [];
 let capabilities = { orders: false, mail: false };
 let challenge = null;
 let seller = false;
+let checkoutId = null;
 let money = new Intl.NumberFormat(currencyFallback.locale, { style: 'currency', currency: currencyFallback.currency });
 
 function create(tag, text = '', className = '') {
@@ -60,6 +61,7 @@ function loadCart() {
 }
 
 function saveCart() {
+  checkoutId = null;
   try { localStorage.setItem(cartKey, JSON.stringify(cart)); }
   catch { /* Le panier en mémoire reste utilisable. */ }
   renderCart();
@@ -227,12 +229,31 @@ async function showOrders() {
     const line = create('article', '', 'order');
     const list = create('ul');
     for (const item of order.items) list.append(create('li', `${item.quantity} × ${item.name} · ${item.size}`));
-    line.append(create('h4', `${order.number} · ${price(order.total)}`), create('p', order.email), list);
+    line.append(create('h4', `${order.number} · ${price(order.total)}`), create('p', order.name ? `${order.name} · ${order.email}` : order.email));
+    if (order.phone) line.append(create('p', order.phone));
+    if (order.address) line.append(create('p', [order.address, order.city, order.postalCode].filter(Boolean).join(', ')));
+    if (order.notes) line.append(create('p', order.notes));
+    line.append(list);
+    if (order.emailStatus === 'pending') {
+      const retry = create('button', 'Renvoyer l’e-mail', 'small-button');
+      retry.type = 'button';
+      retry.addEventListener('click', async () => {
+        retry.disabled = true;
+        try {
+          const result = await api('seller/order-email', { number: order.number });
+          $('owner-status').textContent = result.emailStatus === 'accepted' ? 'E-mail accepté par la messagerie.' : 'La messagerie n’a pas accepté l’envoi. Tu peux réessayer.';
+          await showOrders();
+        } catch (error) { $('owner-status').textContent = error.message; }
+        finally { retry.disabled = false; }
+      });
+      line.append(retry);
+    }
     $('orders-list').append(line);
   }
 }
 
 $('find').addEventListener('click', () => $('search').focus());
+$('checkout-form').addEventListener('input', () => { checkoutId = null; });
 $('search').addEventListener('input', () => { if (catalogue) renderProducts(); });
 $('open-cart').addEventListener('click', () => { $('cart-status').textContent = ''; popup('cart'); });
 $('owner-open').addEventListener('click', async () => {
@@ -245,15 +266,32 @@ $('checkout-form').addEventListener('submit', async event => {
   if (!cart.length) return;
   const status = $('cart-status');
   const button = $('checkout-button');
-  if (!capabilities.orders) { status.textContent = 'Simulation terminée. Aucun paiement ni demande réelle.'; return; }
+  const form = event.currentTarget;
+  const contact = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+  const digits = contact.phone.replace(/\D/g, '');
+  if (!contact.name || !contact.address || !contact.city || !/^[+0-9(). -]+$/.test(contact.phone) || digits.length < 7 || digits.length > 15) {
+    status.textContent = 'Vérifie le nom, l’adresse, la ville et le numéro de téléphone.';
+    return;
+  }
+  if (!capabilities.orders) {
+    status.textContent = 'Formulaire vérifié. L’envoi est simulé dans cette démo.';
+    form.reset();
+    return;
+  }
+  checkoutId ??= crypto.randomUUID();
+  const submittedId = checkoutId;
   button.disabled = true;
   status.textContent = 'Envoi de la demande…';
   try {
-    const result = await api('orders', { items: cart, email: $('checkout-email').value.trim() });
-    cart = [];
-    saveCart();
-    $('checkout-form').reset();
-    status.textContent = `Demande ${result.number} reçue. Le vendeur pourra te répondre par e-mail.`;
+    const result = await api('orders', { items: cart, requestId: submittedId, ...contact });
+    if (checkoutId === submittedId) {
+      cart = [];
+      saveCart();
+      form.reset();
+    }
+    status.textContent = result.emailStatus === 'accepted'
+      ? `Commande ${result.number} enregistrée. Le récapitulatif a été transmis à la messagerie du vendeur.`
+      : `Commande ${result.number} enregistrée. L’envoi du récapitulatif au vendeur est en attente.`;
   } catch (error) { status.textContent = error.message; }
   finally { button.disabled = false; }
 });
@@ -305,7 +343,20 @@ if (serverMode) {
   try { capabilities = await api('status'); }
   catch { /* Le catalogue et le panier restent utilisables. */ }
 }
-$('checkout-contact').hidden = !capabilities.orders;
-$('checkout-email').required = capabilities.orders;
-$('checkout-button').textContent = capabilities.orders ? 'Envoyer une demande' : 'Simuler la commande';
+$('checkout-button').textContent = capabilities.orders ? 'Envoyer ma commande' : 'Simuler l’envoi';
+if (capabilities.orders) $('checkout-note').textContent = 'Tes coordonnées et ton panier sont envoyés au vendeur pour traiter ta commande.';
 sellerView();
+
+const films = [...document.querySelectorAll('.film video')];
+for (const video of films) video.addEventListener('play', () => {
+  for (const other of films) if (other !== video && !other.paused) other.pause();
+});
+if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: 0.15 });
+  for (const card of document.querySelectorAll('[data-reveal]')) observer.observe(card);
+}

@@ -1,7 +1,9 @@
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
-import { appendFile, mkdir, readFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { appendFile, mkdir, readFile, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import { pathToFileURL } from 'node:url';
 
 const mime = { '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
@@ -9,7 +11,8 @@ const minute = 60_000;
 const hour = 60 * minute;
 const cookieName = 'atelier_seller';
 const emailPattern = /^[^\s@,;<>]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
-const asset = /^\/assets\/[a-z0-9][a-z0-9_-]*\.(css|mjs|json|jpg|jpeg|png|webp)$/i;
+const asset = /^\/assets\/[a-z0-9][a-z0-9_-]*\.(css|mjs|json|jpg|jpeg|png|webp|mp4)$/i;
+const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -53,25 +56,89 @@ function validateItems(items, products) {
   });
 }
 
+function validateContact(payload) {
+  function text(field, limit, min = 0) {
+    const input = typeof payload[field] === 'string' ? payload[field].trim() : '';
+    if (input.length < min || input.length > limit || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(input)) fail(400, 'Vérifie les coordonnées de livraison.');
+    return input;
+  }
+  const email = text('email', 254, 3);
+  if (!isEmail(email)) fail(400, 'Vérifie ton adresse e-mail.');
+  const phone = text('phone', 24, 7);
+  const digits = phone.replace(/\D/g, '');
+  if (!/^[+0-9(). -]+$/.test(phone) || digits.length < 7 || digits.length > 15) fail(400, 'Vérifie ton numéro de téléphone.');
+  return { name: text('name', 90, 1), email, phone, address: text('address', 240, 1), city: text('city', 90, 1), postalCode: text('postalCode', 20), notes: text('notes', 300) };
+}
+
+async function readRecords(file) {
+  if (!file) return [];
+  try { return (await readFile(file, 'utf8')).trim().split('\n').filter(Boolean).map(line => JSON.parse(line)); }
+  catch (error) { if (error.code === 'ENOENT') return []; throw error; }
+}
+
+async function serveVideo(file, request, response) {
+  const { size } = await stat(file);
+  const range = request.headers.range;
+  const headers = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes' };
+  let start = 0;
+  let end = size - 1;
+  if (range) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (match?.[1]) {
+      start = Number(match[1]);
+      if (match[2]) end = Math.min(end, Number(match[2]));
+    } else if (match?.[2]) start = Math.max(0, size - Number(match[2]));
+    if (!match || (!match[1] && !match[2]) || !Number.isSafeInteger(start) || start > end) {
+      response.writeHead(416, { ...headers, 'Content-Range': `bytes */${size}` });
+      response.end();
+      return;
+    }
+    headers['Content-Range'] = `bytes ${start}-${end}/${size}`;
+  }
+  headers['Content-Length'] = end - start + 1;
+  response.writeHead(range ? 206 : 200, headers);
+  if (request.method === 'HEAD') response.end();
+  else await pipeline(createReadStream(file, { start, end }), response);
+}
+
+export function orderEmail(order, catalogue, sender, recipient) {
+  const { name: brand, locale, currency } = catalogue;
+  const format = new Intl.NumberFormat(locale, { style: 'currency', currency: order.currency || currency });
+  const products = order.items.map(item => `${item.quantity} × ${item.name} (${item.size}) — ${format.format(item.price * item.quantity / 100)}`);
+  const text = [
+    `Commande ${order.number}`, '', ...products, '', `Sous-total ${format.format(order.total / 100)}`, '',
+    'Coordonnées de livraison', order.name, order.email, order.phone, order.address,
+    [order.postalCode, order.city].filter(Boolean).join(' '), order.notes ? `Instructions de livraison\n${order.notes}` : '',
+  ].join('\n').trim();
+  return {
+    from: { name: brand, address: sender }, to: recipient, replyTo: order.email,
+    messageId: `<${order.number.toLowerCase()}@${sender.split('@').at(-1)}>`,
+    subject: `Nouvelle commande ${order.number} — ${brand}`, text,
+  };
+}
+
 function cookie(request) {
   const pair = request.headers.cookie?.split(';').map(part => part.trim()).find(part => part.startsWith(`${cookieName}=`));
   const token = pair?.slice(cookieName.length + 1);
   return /^[a-zA-Z0-9_-]{43}$/.test(token ?? '') ? token : null;
 }
 
-export async function createShop({ origin, dataDir, sendCode = null, ordersEnabled = false, clock = Date.now }) {
+export async function createShop({ origin, dataDir, sendCode = null, sendOrder = null, ordersEnabled = false, clock = Date.now }) {
   const secure = new URL(origin).protocol === 'https:';
   const source = await readFile(new URL('./docs/index.html', import.meta.url), 'utf8');
   const index = source.replace('content="preview"', 'content="server"');
   const catalogue = JSON.parse(await readFile(new URL('./docs/assets/catalogue.json', import.meta.url), 'utf8'));
   const products = new Map(catalogue.products.map(product => [product.id, product]));
-  const acceptingOrders = Boolean(ordersEnabled && sendCode && dataDir && !catalogue.example);
+  const acceptingOrders = Boolean(ordersEnabled && sendCode && sendOrder && dataDir && !catalogue.example);
   const orderFile = dataDir && join(dataDir, 'orders.jsonl');
+  const deliveryFile = dataDir && join(dataDir, 'order-email.jsonl');
   const secret = randomBytes(32);
   const challenges = new Map();
   const sessions = new Map();
   const deliveryTimes = [];
   const orderTimes = [];
+  const submitting = new Map();
+  const delivering = new Map();
   let mailing = false;
 
   if (acceptingOrders) await mkdir(dataDir, { recursive: true, mode: 0o700 });
@@ -124,29 +191,71 @@ export async function createShop({ origin, dataDir, sendCode = null, ordersEnabl
     return key;
   }
 
-  async function submitOrder({ items, email }) {
-    if (!acceptingOrders) fail(503, 'L’envoi de demandes est désactivé sur cet aperçu.');
-    if (!isEmail(email)) fail(400, 'Vérifie ton adresse e-mail.');
-    const validated = validateItems(items, products);
+  async function emailOrder(order) {
+    if (delivering.has(order.number)) return delivering.get(order.number);
+    const delivery = (async () => {
+      const previous = (await readRecords(deliveryFile)).findLast(entry => entry.number === order.number);
+      if (previous?.status === 'accepted') return 'accepted';
+      try { await sendOrder(order, catalogue); }
+      catch { return 'pending'; }
+      try { await appendFile(deliveryFile, `${JSON.stringify({ number: order.number, status: 'accepted' })}\n`, { encoding: 'utf8', mode: 0o600 }); }
+      catch { return 'pending'; }
+      return 'accepted';
+    })();
+    delivering.set(order.number, delivery);
+    try { return await delivery; }
+    finally { delivering.delete(order.number); }
+  }
+
+  async function saveOrder({ contact, items, requestId, fingerprint }) {
+    const previous = (await readRecords(orderFile)).find(order => order.requestId === requestId);
+    if (previous) {
+      if (previous.fingerprint !== fingerprint) fail(409, 'Cette référence correspond à une autre commande.');
+      return { number: previous.number, emailStatus: await emailOrder(previous) };
+    }
     const now = clock();
     pruneTimes(orderTimes, now - minute);
     if (orderTimes.length >= 20) fail(429, 'Réessaie dans une minute.');
     orderTimes.push(now);
     const number = `AT-${randomBytes(5).toString('hex').toUpperCase()}`;
-    const total = validated.reduce((sum, line) => sum + line.price * line.quantity, 0);
-    const order = { number, createdAt: new Date(now).toISOString(), email, items: validated, total };
+    const total = items.reduce((sum, line) => sum + line.price * line.quantity, 0);
+    const order = { number, requestId, fingerprint, createdAt: new Date(now).toISOString(), ...contact, items, total, currency: catalogue.currency };
     await appendFile(orderFile, `${JSON.stringify(order)}\n`, { encoding: 'utf8', mode: 0o600 });
-    return { number };
+    return { number, emailStatus: await emailOrder(order) };
+  }
+
+  async function submitOrder(payload) {
+    if (!acceptingOrders) fail(503, 'L’envoi de demandes est désactivé sur cet aperçu.');
+    const contact = validateContact(payload);
+    const items = validateItems(payload.items, products);
+    const requestId = payload.requestId;
+    if (typeof requestId !== 'string' || !uuid.test(requestId)) fail(400, 'Référence de commande invalide.');
+    const fingerprint = sha(JSON.stringify({ contact, items: items.map(({ id, size, quantity }) => ({ id, size, quantity })) }));
+    const pending = submitting.get(requestId);
+    if (pending) {
+      if (pending.fingerprint !== fingerprint) fail(409, 'Cette référence correspond à une autre commande.');
+      return pending.result;
+    }
+    const result = saveOrder({ contact, items, requestId, fingerprint });
+    submitting.set(requestId, { fingerprint, result });
+    try { return await result; }
+    finally { submitting.delete(requestId); }
   }
 
   async function listOrders() {
-    if (!orderFile) return [];
-    try {
-      return (await readFile(orderFile, 'utf8')).trim().split('\n').filter(Boolean).slice(-80).reverse().map(line => JSON.parse(line));
-    } catch (error) {
-      if (error.code === 'ENOENT') return [];
-      throw error;
-    }
+    const [orders, deliveries] = await Promise.all([readRecords(orderFile), readRecords(deliveryFile)]);
+    const accepted = new Set(deliveries.filter(entry => entry.status === 'accepted').map(entry => entry.number));
+    return orders.slice(-80).reverse().map(({ requestId, fingerprint, ...order }) => ({
+      ...order, emailStatus: accepted.has(order.number) ? 'accepted' : requestId ? 'pending' : 'legacy',
+    }));
+  }
+
+  async function retryOrderEmail({ number }) {
+    if (!sendOrder) fail(503, 'Le serveur de messagerie doit être configuré.');
+    if (typeof number !== 'string' || !/^AT-[A-F0-9]{10}$/.test(number)) fail(400, 'Référence de commande invalide.');
+    const order = (await readRecords(orderFile)).find(record => record.number === number);
+    if (!order?.requestId) fail(404, 'Commande introuvable.');
+    return { emailStatus: await emailOrder(order) };
   }
 
   return createServer(async (request, response) => {
@@ -164,9 +273,13 @@ export async function createShop({ origin, dataDir, sendCode = null, ordersEnabl
         }
         if (!asset.test(path)) fail(404, 'Page introuvable.');
         let bytes;
-        try { bytes = await readFile(new URL(`./docs${path}`, import.meta.url)); }
-        catch (error) { if (error.code === 'ENOENT') fail(404, 'Fichier introuvable.'); throw error; }
-        response.writeHead(200, { 'Content-Type': mime[extname(path).toLowerCase()], 'Content-Length': bytes.length });
+        const file = new URL(`./docs${path}`, import.meta.url);
+        const extension = extname(path).toLowerCase();
+        try {
+          if (extension === '.mp4') { await serveVideo(file, request, response); return; }
+          bytes = await readFile(file);
+        } catch (error) { if (error.code === 'ENOENT') fail(404, 'Fichier introuvable.'); throw error; }
+        response.writeHead(200, { 'Content-Type': mime[extension], 'Content-Length': bytes.length });
         response.end(request.method === 'HEAD' ? undefined : bytes);
         return;
       }
@@ -182,6 +295,7 @@ export async function createShop({ origin, dataDir, sendCode = null, ordersEnabl
         case '/api/seller/code': return reply(response, 200, await requestCode());
         case '/api/seller/verify': verifyCode(request, response, payload); return reply(response, 200, { verified: true });
         case '/api/seller/logout': sessions.delete(requireSeller(request)); setSessionCookie(response, '', 0); return reply(response, 200, { signedOut: true });
+        case '/api/seller/order-email': requireSeller(request); return reply(response, 200, await retryOrderEmail(payload));
         case '/api/orders': return reply(response, 201, await submitOrder(payload));
         default: fail(404, 'Page introuvable.');
       }
@@ -200,9 +314,11 @@ async function run() {
   const sender = process.env.GMAIL_ADDRESS?.trim();
   const password = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, '');
   const recipient = process.env.OWNER_EMAIL?.trim() || sender;
+  const orderRecipient = process.env.ORDER_EMAIL?.trim() || recipient;
   let sendCode = null;
+  let sendOrder = null;
   if (sender || password) {
-    if (!isEmail(sender) || !isEmail(recipient) || !password) throw Error('Complète les paramètres Gmail et l’adresse du vendeur.');
+    if (!isEmail(sender) || !isEmail(recipient) || !isEmail(orderRecipient) || !password) throw Error('Complète les paramètres Gmail et les adresses de réception.');
     const { default: nodemailer } = await import('nodemailer');
     const smtp = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: sender, pass: password }, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 15_000 });
     sendCode = (code, name) => smtp.sendMail({
@@ -210,8 +326,12 @@ async function run() {
       subject: `Ton code vendeur — ${name}`,
       text: `Ton code de vérification est ${code}. Il expire dans 8 minutes et ne fonctionne qu’une fois. Si tu n’as pas demandé ce code, ignore ce message.`,
     });
+    sendOrder = async (order, catalogue) => {
+      const info = await smtp.sendMail(orderEmail(order, catalogue, sender, orderRecipient));
+      if (!info.accepted?.some(address => String(address).toLowerCase() === orderRecipient.toLowerCase())) throw Error('Le message n’a pas été accepté.');
+    };
   }
-  const server = await createShop({ origin, dataDir: resolve(process.env.ORDER_DATA_DIR || 'data'), sendCode, ordersEnabled: process.env.ENABLE_ORDERS === 'true' });
+  const server = await createShop({ origin, dataDir: resolve(process.env.ORDER_DATA_DIR || 'data'), sendCode, sendOrder, ordersEnabled: process.env.ENABLE_ORDERS === 'true' });
   server.listen(port, host, () => console.log(`Boutique disponible sur ${origin}`));
 }
 
