@@ -1,0 +1,23 @@
+{
+  "name": "ATELIER 01",
+  "wordmark": ["ATELIER", "01"],
+  "example": true,
+  "locale": "fr-MA",
+  "currency": "MAD",
+  "hero": {
+    "label": "COLLECTION STREETWEAR",
+    "title": ["En tenue", "pour la rue."],
+    "summary": "Des coupes amples, des matières texturées et des tons faciles à associer.",
+    "credit": "ATELIER 01 / LOOKBOOK"
+  },
+  "studio": {
+    "title": "L’idée derrière la collection.",
+    "text": "ATELIER 01 explore un vestiaire urbain facile à porter. Un sweat ample, un tee-shirt épais et deux accessoires suffisent pour composer plusieurs silhouettes."
+  },
+  "products": [
+    { "id": "sweat-brut", "name": "Sweat Brut", "category": "Vêtements", "colour": "Noir charbon", "price": 44900, "quadrant": "tl", "imageAlt": "Sweat à capuche noir charbon", "sizes": ["S", "M", "L", "XL"], "description": "Sweat à capuche à épaules tombantes et poche kangourou. Sa coupe droite offre de la place pour superposer un tee-shirt." },
+    { "id": "tee-trame", "name": "Tee Trame", "category": "Vêtements", "colour": "Ivoire", "price": 21900, "quadrant": "tr", "imageAlt": "Tee-shirt ample couleur ivoire", "sizes": ["S", "M", "L", "XL"], "description": "Tee-shirt à col rond, manches larges et coupe ample. Le ton ivoire contraste avec le sweat noir de la collection." },
+    { "id": "casquette-angle", "name": "Casquette Angle", "category": "Accessoires", "colour": "Olive délavé", "price": 18900, "quadrant": "bl", "imageAlt": "Casquette olive à visière incurvée", "sizes": ["Unique"], "description": "Casquette à visière courbe dans un olive délavé. La patte arrière permet d’ajuster le tour de tête." },
+    { "id": "sac-volume", "name": "Sac Volume", "category": "Accessoires", "colour": "Noir toile", "price": 16900, "quadrant": "br", "imageAlt": "Sac noir en toile à larges anses", "sizes": ["Unique"], "description": "Sac en toile noire avec deux anses larges et une ouverture simple. Il se porte à la main ou à l’épaule." }
+  ]
+}
