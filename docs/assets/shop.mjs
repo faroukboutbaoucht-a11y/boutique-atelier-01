@@ -12,6 +12,7 @@ let capabilities = { orders: false, mail: false };
 let challenge = null;
 let seller = false;
 let checkoutId = null;
+let cartStage = 'cart';
 let money = new Intl.NumberFormat(currencyFallback.locale, { style: 'currency', currency: currencyFallback.currency });
 
 function create(tag, text = '', className = '') {
@@ -118,8 +119,31 @@ function renderCart() {
   }
   $('cart-count').textContent = String(count);
   $('cart-bottom').hidden = count === 0;
+  $('cart-steps').hidden = count === 0;
+  $('empty-browse').hidden = count > 0;
   $('cart-price').textContent = price(total);
   if (!count) container.append(create('p', 'Ton panier est vide.'));
+  setCartStage(count ? cartStage : 'cart');
+}
+
+function setCartStage(stage, focus = false) {
+  cartStage = stage;
+  const delivery = stage === 'delivery';
+  $('cart-items').hidden = delivery;
+  $('checkout-start').hidden = delivery;
+  $('checkout-form').hidden = !delivery;
+  $('cart-title').textContent = delivery ? 'Livraison' : 'Mon panier';
+  $(delivery ? 'step-delivery' : 'step-cart').setAttribute('aria-current', 'step');
+  $(delivery ? 'step-cart' : 'step-delivery').removeAttribute('aria-current');
+  if (focus) {
+    $('cart').scrollTop = 0;
+    $('cart-title').focus({ preventScroll: true });
+  }
+}
+
+function openCart() {
+  setCartStage('cart');
+  popup('cart');
 }
 
 function showProduct(product) {
@@ -148,7 +172,7 @@ function showProduct(product) {
     if (!selected) { status.textContent = 'Choisis une taille.'; picker.querySelector('button').focus(); return; }
     if (!addToCart(product, selected)) { status.textContent = 'Le panier a atteint la quantité maximale pour cet ajout.'; return; }
     $('cart-status').textContent = `${product.name} a été ajouté au panier.`;
-    popup('cart');
+    openCart();
   });
   $('detail-body').replaceChildren(visual, create('p', price(product.price), 'detail-price'), create('p', `${product.colour}. ${product.description}`, 'detail-copy'), picker, add, status);
   popup('detail');
@@ -255,7 +279,22 @@ async function showOrders() {
 $('find').addEventListener('click', () => $('search').focus());
 $('checkout-form').addEventListener('input', () => { checkoutId = null; });
 $('search').addEventListener('input', () => { if (catalogue) renderProducts(); });
-$('open-cart').addEventListener('click', () => { $('cart-status').textContent = ''; popup('cart'); });
+$('open-cart').addEventListener('click', () => { $('cart-status').textContent = ''; openCart(); });
+$('checkout-start').addEventListener('click', () => {
+  if (!cart.length) return;
+  $('cart-status').textContent = '';
+  setCartStage('delivery', true);
+});
+$('checkout-back').addEventListener('click', () => {
+  $('cart-status').textContent = '';
+  setCartStage('cart', true);
+});
+$('empty-browse').addEventListener('click', () => {
+  $('cart').close();
+  location.hash = 'collection';
+  $('collection-title').focus({ preventScroll: true });
+  $('collection').scrollIntoView();
+});
 $('owner-open').addEventListener('click', async () => {
   $('owner-status').textContent = capabilities.mail ? '' : 'L’envoi nécessite la configuration de la boîte e-mail du vendeur sur le serveur.';
   popup('owner');
@@ -276,6 +315,7 @@ $('checkout-form').addEventListener('submit', async event => {
   if (!capabilities.orders) {
     status.textContent = 'Formulaire vérifié. L’envoi est simulé dans cette démo.';
     form.reset();
+    status.scrollIntoView({ block: 'nearest' });
     return;
   }
   checkoutId ??= crypto.randomUUID();
