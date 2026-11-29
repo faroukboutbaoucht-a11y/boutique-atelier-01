@@ -1,11 +1,16 @@
 # ATELIER 01 — Visuels de démonstration
 
-Les deux fichiers ont été créés avec l’outil ImageGen intégré. Ils illustrent des produits fictifs.
+Les trois images ont été créées avec l’outil ImageGen intégré. Elles illustrent des produits fictifs.
 
-Les trois films du lookbook ont été montés avec FFmpeg à partir de ces visuels. Ils utilisent des mouvements de cadrage et, pour les vêtements et les accessoires, un fondu entre les deux plans. Les MP4 et leurs affiches se trouvent dans `docs/assets/` sous les noms `film-rue`, `film-coupes` et `film-accessoires`.
+Les trois films du lookbook ont été montés avec FFmpeg à partir de la couverture et de la planche de produits. Ils utilisent des mouvements de cadrage et, pour les vêtements et les accessoires, un fondu entre les deux plans. Les MP4 et leurs affiches se trouvent dans `docs/assets/` sous les noms `film-rue`, `film-coupes` et `film-accessoires`.
 
 - Héros de la boutique. `docs/assets/hero.jpg`  
   Use case: ads-marketing. Generate one landscape 3:2 editorial fashion photograph for an independent streetwear collection. Late-afternoon sun and deep shadows in a brutalist concrete parking structure in Casablanca. A stylish adult male model in a loose black heavy cotton hoodie, olive cargo trousers and plain low-top sneakers stands comfortably next to a squared concrete pillar, hands by his sides, looking off-camera. Place him in the right third, head fully visible, roughly three-quarter body. On the left, real dark charcoal concrete architecture and shadow provide quiet negative space for white browser typography. Contrasty analog 35mm texture, warm tobacco mid-tones, muted olive shadows. Premium real photography, understated streetwear, carefully tailored composition. No visible brands, graphics, words, watermarks, or overlays.
 - Planche de quatre produits. `docs/assets/products.jpg`  
   Use case: product-mockup. Generate one square 2 by 2 contact sheet of exactly four original streetwear studio product photographs, self-contained quadrants of equal size with no borders or gaps. Upper left: one charcoal-black heavyweight pullover hoodie, front with sleeves relaxed. Upper right: one ivory oversized cotton T-shirt, frontal flat lay. Lower left: one washed army-olive curved-peak baseball cap, angled slightly left. Lower right: one black canvas shoulder tote with wide shoulder straps, viewed front three-quarter. Each item completely isolated inside the middle 78 percent of its own quadrant, no overlapping between quadrants. All four background colors match: pale neutral warm grey, soft directional window light, realistic tactile fabric, clean product images for a minimalist premium streetwear ecommerce catalog. No logos, labels, people, letters, text, numbers, collage borders or watermarks.
 
+## Éditorial du studio
+
+`docs/assets/studio.jpg`
+
+Créer une photo de mode 3:2 dans une rue de Casablanca, à la lumière chaude de fin de journée. Deux modèles adultes marchent devant des façades minérales. Le premier porte un tee-shirt ivoire ample et un pantalon noir. Le second porte une casquette olive et un sac noir en toile. Montrer le grain des tissus et garder la palette des autres images de la collection, avec des ombres olive et des tons pierre. Photo naturelle sans nom de marque, texte ni filigrane.

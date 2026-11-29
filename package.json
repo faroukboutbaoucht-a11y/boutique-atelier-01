@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.9" },
-  "scripts": { "start": "node --env-file-if-exists=.env server.mjs" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "mail:check": "node --env-file-if-exists=.env mail-check.mjs"
+  },
   "dependencies": { "nodemailer": "^10.6.1" }
 }

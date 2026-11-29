@@ -6,12 +6,12 @@ import { extname, join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { pathToFileURL } from 'node:url';
 import { loadCatalogue, mediaPath, orderStatuses, persistCatalogue, savePhoto, validateCatalogue } from './seller-data.mjs';
+import { createGmail, isEmail, sendTo } from './gmail.mjs';
 
 const mime = { '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 const minute = 60_000;
 const hour = 60 * minute;
 const cookieName = 'atelier_seller';
-const emailPattern = /^[^\s@,;<>]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 const asset = /^\/assets\/[a-z0-9][a-z0-9_-]*\.(css|mjs|json|jpg|jpeg|png|webp|mp4)$/i;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 
@@ -24,7 +24,6 @@ const reply = (response, status, payload) => {
   response.end(JSON.stringify(payload));
 };
 const fail = (status, message) => { throw new HttpError(status, message); };
-const isEmail = value => typeof value === 'string' && value.length <= 254 && emailPattern.test(value);
 const opaque = bytes => randomBytes(bytes).toString('base64url');
 const sha = value => createHash('sha256').update(value).digest('hex');
 
@@ -364,25 +363,17 @@ async function run() {
   const port = Number(process.env.PORT || 4173);
   const origin = new URL(process.env.PUBLIC_ORIGIN || `http://${host}:${port}`).origin;
   if (!origin.startsWith('https://') && !['127.0.0.1', 'localhost'].includes(new URL(origin).hostname)) throw Error('PUBLIC_ORIGIN doit utiliser HTTPS pour un site public.');
-  const sender = process.env.GMAIL_ADDRESS?.trim();
-  const password = process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, '');
-  const recipient = process.env.OWNER_EMAIL?.trim() || sender;
-  const orderRecipient = process.env.ORDER_EMAIL?.trim() || recipient;
+  const mail = await createGmail(process.env);
   let sendCode = null;
   let sendOrder = null;
-  if (sender || password) {
-    if (!isEmail(sender) || !isEmail(recipient) || !isEmail(orderRecipient) || !password) throw Error('Complète les paramètres Gmail et les adresses de réception.');
-    const { default: nodemailer } = await import('nodemailer');
-    const smtp = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: sender, pass: password }, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 15_000 });
-    sendCode = (code, name) => smtp.sendMail({
-      from: { name, address: sender }, to: recipient,
+  if (mail) {
+    const { sender, verificationRecipient, orderRecipient, transport } = mail;
+    sendCode = (code, name) => sendTo(transport, verificationRecipient, {
+      from: { name, address: sender },
       subject: `Ton code vendeur — ${name}`,
       text: `Ton code de vérification est ${code}. Il expire dans 8 minutes et ne fonctionne qu’une fois. Si tu n’as pas demandé ce code, ignore ce message.`,
     });
-    sendOrder = async (order, catalogue) => {
-      const info = await smtp.sendMail(orderEmail(order, catalogue, sender, orderRecipient));
-      if (!info.accepted?.some(address => String(address).toLowerCase() === orderRecipient.toLowerCase())) throw Error('Le message n’a pas été accepté.');
-    };
+    sendOrder = (order, catalogue) => sendTo(transport, orderRecipient, orderEmail(order, catalogue, sender, orderRecipient));
   }
   const server = await createShop({ origin, dataDir: resolve(process.env.ORDER_DATA_DIR || 'data'), sendCode, sendOrder, ordersEnabled: process.env.ENABLE_ORDERS === 'true' });
   server.listen(port, host, () => console.log(`Boutique disponible sur ${origin}`));
