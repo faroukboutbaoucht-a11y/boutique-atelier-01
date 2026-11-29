@@ -7,8 +7,8 @@
   <meta name="boutique-runtime" content="preview">
   <meta name="theme-color" content="#141412">
   <title>ATELIER 01 — Boutique</title>
-  <link rel="stylesheet" href="./assets/shop.css">
-  <script type="module" src="./assets/shop.mjs"></script>
+  <link rel="stylesheet" href="./assets/shop.css?v=3">
+  <script type="module" src="./assets/shop.mjs?v=3"></script>
 </head>
 <body>
   <a class="skip" href="#collection">Aller à la collection</a>
@@ -27,14 +27,14 @@
           <p class="kicker" id="hero-label">COLLECTION STREETWEAR</p>
           <h1 id="hero-title">En tenue<br>pour la rue.</h1>
           <p id="hero-summary">Des coupes amples, des matières texturées et des tons faciles à associer.</p>
-          <a href="#collection" class="button primary">Explorer la collection</a>
+          <div class="hero-actions"><a href="#collection" class="button primary">Explorer la collection</a><a href="#films" class="button hero-outline"><span class="play-icon" aria-hidden="true"></span> Voir les films</a></div>
         </div>
         <span class="hero-credit" id="hero-credit">ATELIER 01 / LOOKBOOK</span>
       </div>
     </section>
 
     <section class="frame collection" id="collection" aria-labelledby="collection-title">
-      <div class="section-heading"><div><p class="kicker">BOUTIQUE</p><h2 id="collection-title">La collection</h2></div><p id="demo-notice" class="demo-notice">Catalogue de démonstration</p></div>
+      <div class="section-heading"><div><p class="kicker">BOUTIQUE</p><h2 id="collection-title" tabindex="-1">La collection</h2></div><p id="demo-notice" class="demo-notice">Catalogue de démonstration</p></div>
       <div class="toolbar">
         <div class="filters" aria-label="Catégories" id="filters"></div>
         <label class="search-field" for="search"><span class="magnifier" aria-hidden="true"></span><span class="sr-only">Chercher une pièce</span><input type="search" id="search" placeholder="Chercher une pièce" autocomplete="off"></label>
@@ -76,12 +76,17 @@
   </dialog>
 
   <dialog class="drawer" id="cart" aria-labelledby="cart-title">
-    <div class="dialog-head"><h2 id="cart-title">Mon panier</h2><form method="dialog"><button class="icon close" aria-label="Fermer le panier">×</button></form></div>
+    <div class="dialog-head"><h2 id="cart-title" tabindex="-1">Mon panier</h2><form method="dialog"><button class="icon close" aria-label="Fermer le panier">×</button></form></div>
     <div class="dialog-body">
-      <div id="cart-lines"></div>
+      <ol class="cart-steps" id="cart-steps" aria-label="Étapes de la commande" hidden>
+        <li id="step-cart" aria-current="step"><span aria-hidden="true">1</span> Panier</li>
+        <li id="step-delivery"><span aria-hidden="true">2</span> Livraison</li>
+      </ol>
+      <div id="cart-items"><div id="cart-lines"></div><button id="empty-browse" type="button" class="button light" hidden>Voir la collection</button></div>
       <div class="cart-bottom" id="cart-bottom" hidden>
         <div class="cart-total"><span>Sous-total</span><strong id="cart-price"></strong></div>
-        <form id="checkout-form" aria-describedby="checkout-note">
+        <button class="button primary wide" id="checkout-start" type="button">Passer à la livraison</button>
+        <form id="checkout-form" method="post" action="/api/orders" aria-describedby="checkout-note" hidden>
           <fieldset class="checkout-fields">
             <legend>Coordonnées de livraison</legend>
             <p id="checkout-note">Démo. Utilise des coordonnées fictives pour tester l’envoi.</p>
@@ -96,6 +101,7 @@
             </div>
           </fieldset>
           <button class="button primary wide" id="checkout-button" type="submit">Simuler l’envoi</button>
+          <button class="text-button" id="checkout-back" type="button">Revenir à mon panier</button>
         </form>
       </div>
       <p id="cart-status" class="dialog-message" role="status"></p>
@@ -114,7 +120,7 @@
   </dialog>
 
   <template id="product-template">
-    <article class="product"><button type="button" class="product-preview"><span class="product-visual" role="img"></span><span class="product-open" aria-hidden="true">+</span></button><div class="product-meta"><div><h3></h3><p></p></div><strong class="price"></strong></div></article>
+    <article class="product"><button type="button" class="product-preview"><span class="product-visual" role="img"></span><span class="product-open" aria-hidden="true">Voir la fiche</span></button><div class="product-meta"><div><h3></h3><p></p></div><strong class="price"></strong></div></article>
   </template>
 </body>
 </html>
