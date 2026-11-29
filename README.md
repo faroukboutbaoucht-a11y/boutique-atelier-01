@@ -1,10 +1,16 @@
 # ATELIER 01
 
-Exemple de boutique de marque en français avec recherche, catégories, fiches produits, choix de taille, panier et formulaire de livraison. Le nom ATELIER 01, les pièces et les prix en dirhams servent à la démonstration. La section **Films** présente trois clips muets au format MP4 réalisés à partir des visuels du lookbook.
+Boutique de marque en français avec recherche, catégories, fiches produits, choix de taille, panier et formulaire de livraison. Le nom ATELIER 01, les pièces et les prix en dirhams servent à la démonstration. La section **Films** présente trois clips muets au format MP4 réalisés à partir des visuels du lookbook.
 
-## Préparer ta collection
+## Préparer ta marque dans l’espace vendeur
 
-Dans `docs/assets/catalogue.json`, remplace le nom, les textes, la devise et les pièces. Chaque prix est indiqué en centimes, par exemple `44900` pour 449 DH. Pour tes propres photos, place les fichiers dans `docs/assets/` et indique un chemin comme `./assets/mon-produit.jpg` dans `image` pour chaque article. Pour la couverture, renseigne `hero.image`. Les prompts des visuels de démonstration figurent dans [VISUELS.md](VISUELS.md).
+- **Personnalisation** permet de changer le nom, le logo texte, les titres et le texte du studio.
+- **Catalogue** permet d’ajouter ou de modifier un produit, son prix, ses tailles et sa photo, ou de le masquer. Clique sur le nom de la boutique pour retrouver la vitrine et actualise-la après un changement.
+- **Commandes** affiche les coordonnées et les articles dans le détail. Le vendeur peut filtrer la liste et mettre à jour le statut d’une commande.
+
+Sur GitHub Pages, l’espace vendeur contient des commandes fictives et permet d’essayer ces actions pendant la visite. Sur le serveur Node.js, les changements sont enregistrés dans le dossier privé `ORDER_DATA_DIR` après connexion par code.
+
+Le fichier `docs/assets/catalogue.json` sert de catalogue de départ. Chaque prix y est indiqué en centimes, par exemple `44900` pour 449 DH. Pour remplacer la couverture du lookbook, place la nouvelle photo dans `docs/assets/` et renseigne `hero.image` dans ce fichier. Les prompts des visuels de démonstration figurent dans [VISUELS.md](VISUELS.md).
 
 ## Aperçu public
 
@@ -17,6 +23,8 @@ Pour publier la vitrine de démonstration sur GitHub Pages, sélectionne la bran
 3. Lance `npm start`, ouvre `http://127.0.0.1:4173`, puis **Espace vendeur → Envoyer le code**. Le code expire au bout de huit minutes et ne sert qu’une fois.
 4. Pour un déploiement du serveur, démarre une seule instance Node.js, configure les mêmes valeurs dans les secrets de l’hébergeur, utilise une `PUBLIC_ORIGIN` en HTTPS et donne à `ORDER_DATA_DIR` un répertoire privé persistant. Le format de stockage convient à une petite boutique avec une seule instance. Les sessions vendeurs expirent au redémarrage.
 
-Une fois le catalogue réel rempli, mets `example` à `false` et `ENABLE_ORDERS` à `true`. La boutique enregistre la commande, recalcule ses prix côté serveur et envoie un récapitulatif avec les coordonnées de livraison à `ORDER_EMAIL`. Si la messagerie ne confirme pas l’envoi, la commande reste disponible dans l’espace vendeur et le bouton **Renvoyer l’e-mail** permet de réessayer. Le formulaire sert à transmettre une demande de commande.
+Une fois le catalogue réel rempli, désactive **Catalogue de démonstration** dans **Personnalisation** et mets `ENABLE_ORDERS` à `true` sur ton serveur. La boutique enregistre la commande, contrôle ses prix côté serveur et envoie un récapitulatif avec les coordonnées de livraison à `ORDER_EMAIL`. Si l’envoi reste en attente, le bouton **Renvoyer le récapitulatif** permet de réessayer. Le formulaire transmet une demande de commande et le site ne débite pas de paiement.
+
+Sauvegarde régulièrement le dossier `ORDER_DATA_DIR` avec un accès privé. Il contient le catalogue enregistré, les photos, les commandes et leurs statuts. Garde les secrets d’hébergement séparés de cette sauvegarde et du dépôt.
 
 `.gitignore` exclut `.env`, les autres variantes privées et le répertoire `data/`. Le serveur ne sert que la page et les ressources publiques de `docs/`.

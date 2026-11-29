@@ -3,14 +3,12 @@ const previewCatalogue = document.getElementById('embedded-catalogue');
 const serverMode = document.querySelector('meta[name="boutique-runtime"]').content === 'server';
 const currencyFallback = { locale: 'fr-MA', currency: 'MAD' };
 const cartKey = `atelier-cart:${location.pathname}`;
-const drawers = ['detail', 'cart', 'owner'].map($);
+const drawers = ['detail', 'cart'].map($);
 let catalogue;
 let stock = new Map();
 let category = '';
 let cart = [];
-let capabilities = { orders: false, mail: false };
-let challenge = null;
-let seller = false;
+let capabilities = { orders: false };
 let checkoutId = null;
 let cartStage = 'cart';
 let money = new Intl.NumberFormat(currencyFallback.locale, { style: 'currency', currency: currencyFallback.currency });
@@ -41,6 +39,7 @@ function paintVisual(node, product) {
 
 function getCatalogue() {
   if (previewCatalogue) return JSON.parse(previewCatalogue.textContent);
+  if (serverMode) return api('catalogue');
   return fetch(new URL('./catalogue.json', import.meta.url)).then(response => {
     if (!response.ok) throw new Error('Catalogue indisponible.');
     return response.json();
@@ -199,7 +198,7 @@ function renderProducts() {
 function renderBrand() {
   document.title = `${catalogue.name} — Boutique`;
   for (const label of document.querySelectorAll('[data-wordmark]')) {
-    label.replaceChildren(document.createTextNode(catalogue.wordmark[0]), create('span', catalogue.wordmark[1] ?? ''));
+    label.replaceChildren(create('span', catalogue.wordmark[0], 'wordmark-label'), create('span', catalogue.wordmark[1] ?? ''));
     label.setAttribute('aria-label', `${catalogue.name}, accueil`);
   }
   $('hero-label').textContent = catalogue.hero.label;
@@ -234,48 +233,6 @@ async function api(path, data) {
   return result;
 }
 
-function sellerView() {
-  $('owner-intro').hidden = seller;
-  $('owner-request').hidden = seller || !capabilities.mail;
-  $('owner-verify').hidden = seller || !challenge;
-  $('owner-orders').hidden = !seller;
-}
-
-async function showOrders() {
-  let result;
-  try { result = await api('seller/orders'); }
-  catch { seller = false; sellerView(); return; }
-  seller = true;
-  sellerView();
-  $('orders-list').replaceChildren();
-  if (!result.orders.length) $('orders-list').append(create('p', 'Aucune demande pour le moment.'));
-  for (const order of result.orders) {
-    const line = create('article', '', 'order');
-    const list = create('ul');
-    for (const item of order.items) list.append(create('li', `${item.quantity} × ${item.name} · ${item.size}`));
-    line.append(create('h4', `${order.number} · ${price(order.total)}`), create('p', order.name ? `${order.name} · ${order.email}` : order.email));
-    if (order.phone) line.append(create('p', order.phone));
-    if (order.address) line.append(create('p', [order.address, order.city, order.postalCode].filter(Boolean).join(', ')));
-    if (order.notes) line.append(create('p', order.notes));
-    line.append(list);
-    if (order.emailStatus === 'pending') {
-      const retry = create('button', 'Renvoyer l’e-mail', 'small-button');
-      retry.type = 'button';
-      retry.addEventListener('click', async () => {
-        retry.disabled = true;
-        try {
-          const result = await api('seller/order-email', { number: order.number });
-          $('owner-status').textContent = result.emailStatus === 'accepted' ? 'E-mail accepté par la messagerie.' : 'La messagerie n’a pas accepté l’envoi. Tu peux réessayer.';
-          await showOrders();
-        } catch (error) { $('owner-status').textContent = error.message; }
-        finally { retry.disabled = false; }
-      });
-      line.append(retry);
-    }
-    $('orders-list').append(line);
-  }
-}
-
 $('find').addEventListener('click', () => $('search').focus());
 $('checkout-form').addEventListener('input', () => { checkoutId = null; });
 $('search').addEventListener('input', () => { if (catalogue) renderProducts(); });
@@ -294,11 +251,6 @@ $('empty-browse').addEventListener('click', () => {
   location.hash = 'collection';
   $('collection-title').focus({ preventScroll: true });
   $('collection').scrollIntoView();
-});
-$('owner-open').addEventListener('click', async () => {
-  $('owner-status').textContent = capabilities.mail ? '' : 'L’envoi nécessite la configuration de la boîte e-mail du vendeur sur le serveur.';
-  popup('owner');
-  if (capabilities.mail) await showOrders();
 });
 $('checkout-form').addEventListener('submit', async event => {
   event.preventDefault();
@@ -323,7 +275,8 @@ $('checkout-form').addEventListener('submit', async event => {
   button.disabled = true;
   status.textContent = 'Envoi de la demande…';
   try {
-    const result = await api('orders', { items: cart, requestId: submittedId, ...contact });
+    const items = cart.map(line => ({ ...line, listedPrice: stock.get(line.id).price }));
+    const result = await api('orders', { items, requestId: submittedId, ...contact });
     if (checkoutId === submittedId) {
       cart = [];
       saveCart();
@@ -334,40 +287,6 @@ $('checkout-form').addEventListener('submit', async event => {
       : `Commande ${result.number} enregistrée. L’envoi du récapitulatif au vendeur est en attente.`;
   } catch (error) { status.textContent = error.message; }
   finally { button.disabled = false; }
-});
-
-function onSellerSubmit(formId, operation) {
-  $(formId).addEventListener('submit', async event => {
-    event.preventDefault();
-    const button = event.currentTarget.querySelector('button');
-    button.disabled = true;
-    $('owner-status').textContent = '';
-    try { await operation(); }
-    catch (error) { $('owner-status').textContent = error.message; }
-    finally { button.disabled = false; }
-  });
-}
-
-onSellerSubmit('owner-request', async () => {
-  const result = await api('seller/code', {});
-  challenge = result.challenge;
-  sellerView();
-  $('owner-status').textContent = 'Code envoyé à l’adresse e-mail du vendeur.';
-  $('owner-code').focus();
-});
-onSellerSubmit('owner-verify', async () => {
-  await api('seller/verify', { challenge, code: $('owner-code').value });
-  challenge = null;
-  $('owner-verify').reset();
-  await showOrders();
-});
-$('logout').addEventListener('click', async () => {
-  try { await api('seller/logout', {}); }
-  catch (error) { $('owner-status').textContent = error.message; return; }
-  seller = false;
-  $('orders-list').replaceChildren();
-  sellerView();
-  $('owner-status').textContent = 'Session fermée.';
 });
 
 try {
@@ -385,7 +304,6 @@ if (serverMode) {
 }
 $('checkout-button').textContent = capabilities.orders ? 'Envoyer ma commande' : 'Simuler l’envoi';
 if (capabilities.orders) $('checkout-note').textContent = 'Tes coordonnées et ton panier sont envoyés au vendeur pour traiter ta commande.';
-sellerView();
 
 const films = [...document.querySelectorAll('.film video')];
 for (const video of films) video.addEventListener('play', () => {

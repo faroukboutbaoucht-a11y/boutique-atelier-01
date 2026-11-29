@@ -7,8 +7,8 @@
   <meta name="boutique-runtime" content="preview">
   <meta name="theme-color" content="#141412">
   <title>ATELIER 01 — Boutique</title>
-  <link rel="stylesheet" href="./assets/shop.css?v=3">
-  <script type="module" src="./assets/shop.mjs?v=3"></script>
+  <link rel="stylesheet" href="./assets/shop.css?v=4">
+  <script type="module" src="./assets/shop.mjs?v=4"></script>
 </head>
 <body>
   <a class="skip" href="#collection">Aller à la collection</a>
@@ -68,7 +68,7 @@
     </section>
   </main>
 
-  <footer><div class="frame footer-inner"><a href="#accueil" class="wordmark" data-wordmark aria-label="Atelier 01, accueil">ATELIER<span>01</span></a><button type="button" id="owner-open" class="footer-action" aria-haspopup="dialog">Espace vendeur</button></div></footer>
+  <footer><div class="frame footer-inner"><a href="#accueil" class="wordmark" data-wordmark aria-label="Atelier 01, accueil">ATELIER<span>01</span></a><a href="./vendeur.html" id="owner-open" class="footer-action">Espace vendeur</a></div></footer>
 
   <dialog class="drawer" id="detail" aria-labelledby="detail-title">
     <div class="dialog-head"><h2 id="detail-title">La pièce</h2><form method="dialog"><button class="icon close" aria-label="Fermer la fiche">×</button></form></div>
@@ -105,17 +105,6 @@
         </form>
       </div>
       <p id="cart-status" class="dialog-message" role="status"></p>
-    </div>
-  </dialog>
-
-  <dialog class="drawer" id="owner" aria-labelledby="owner-title">
-    <div class="dialog-head"><h2 id="owner-title">Espace vendeur</h2><form method="dialog"><button class="icon close" aria-label="Fermer l’espace vendeur">×</button></form></div>
-    <div class="dialog-body">
-      <p id="owner-intro">Le code à usage unique est envoyé à l’adresse e-mail du vendeur configurée sur le serveur.</p>
-      <form id="owner-request" hidden><button class="button primary" type="submit">Envoyer le code</button></form>
-      <form id="owner-verify" hidden><label>Code reçu par e-mail<input name="code" id="owner-code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label><button class="button primary" type="submit">Ouvrir mon espace</button></form>
-      <p id="owner-status" class="dialog-message" role="status"></p>
-      <section id="owner-orders" hidden aria-labelledby="orders-title"><div class="orders-head"><h3 id="orders-title">Demandes reçues</h3><button type="button" id="logout" class="small-button">Déconnexion</button></div><div id="orders-list"></div></section>
     </div>
   </dialog>
 

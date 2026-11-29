@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="boutique-runtime" content="preview">
+  <title>Espace vendeur — ATELIER 01</title>
+  <link rel="stylesheet" href="./assets/seller.css">
+  <script type="module" src="./assets/seller.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Aller à la gestion</a>
+  <header class="top"><a href="./" class="logo" id="seller-brand">ATELIER <b>01</b></a><a href="./" class="return">Voir la boutique</a></header>
+  <main id="workspace">
+    <section id="login" class="login card" hidden>
+      <p class="eyebrow">Accès sécurisé</p><h1>Espace vendeur</h1>
+      <p>Connecte-toi avec le code reçu à l’adresse configurée pour le vendeur.</p>
+      <form id="request-code"><button class="button primary" type="submit">Envoyer le code</button></form>
+      <form id="verify-code" method="post" action="/api/seller/verify" hidden><label>Code à six chiffres<input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label><button class="button primary" type="submit">Se connecter</button></form>
+      <p id="login-status" class="message" role="status"></p>
+    </section>
+
+    <div id="dashboard" class="dashboard" hidden>
+      <aside class="sidebar">
+        <p class="eyebrow">Gestion de la boutique</p>
+        <nav aria-label="Gestion de la boutique">
+          <button type="button" data-section="orders" aria-current="page">Commandes</button>
+          <button type="button" data-section="products">Catalogue</button>
+          <button type="button" data-section="settings">Personnalisation</button>
+        </nav>
+        <button type="button" id="sign-out" class="button quiet" hidden>Se déconnecter</button>
+      </aside>
+      <div class="main-panel">
+        <p id="mode-banner" class="mode" hidden>Mode démo. Les modifications sont valables pour cette visite.</p>
+        <p id="dashboard-status" class="message" role="status"></p>
+
+        <section id="view-orders" aria-labelledby="orders-heading">
+          <header class="panel-head"><div><p class="eyebrow">Suivi</p><h1 id="orders-heading">Commandes</h1></div><button type="button" class="button quiet" id="refresh-orders">Actualiser</button></header>
+          <div class="metrics" id="order-metrics" aria-label="Résumé"></div>
+          <div class="card order-list">
+            <div class="table-tools"><label>Rechercher<input id="order-search" type="search" placeholder="Référence ou client"></label><label>Statut<select id="order-filter"><option value="">Tous</option><option value="new">Nouvelle</option><option value="preparing">En préparation</option><option value="shipped">Expédiée</option><option value="cancelled">Annulée</option></select></label></div>
+            <div id="orders-list"></div>
+          </div>
+        </section>
+
+        <section id="view-products" aria-labelledby="products-heading" hidden>
+          <header class="panel-head"><div><p class="eyebrow">Vitrine</p><h1 id="products-heading">Catalogue</h1></div><button type="button" class="button primary" id="new-product">Ajouter un produit</button></header>
+          <div class="card" id="seller-products"></div>
+        </section>
+
+        <section id="view-settings" aria-labelledby="settings-heading" hidden>
+          <header class="panel-head"><div><p class="eyebrow">Identité</p><h1 id="settings-heading">Personnalisation</h1></div></header>
+          <form id="store-settings" class="card settings-form">
+            <label>Nom de la boutique<input name="name" maxlength="70" required></label>
+            <div class="form-grid"><label>Texte du logo<input name="wordmark" maxlength="32" required></label><label>Accent du logo (facultatif)<input name="accent" maxlength="12"></label></div>
+            <div class="form-grid"><label>Première ligne du titre<input name="headline" maxlength="75" required></label><label>Deuxième ligne (facultatif)<input name="headline2" maxlength="75"></label></div>
+            <label>Présentation d’accueil<textarea name="summary" maxlength="220" rows="2" required></textarea></label>
+            <label>Titre de la section Studio<input name="storyTitle" maxlength="90" required></label>
+            <label>Texte de la section Studio<textarea name="story" maxlength="600" rows="3" required></textarea></label>
+            <label class="checkbox"><input type="checkbox" name="example"> Catalogue de démonstration</label>
+            <button type="submit" class="button primary">Enregistrer la personnalisation</button>
+          </form>
+        </section>
+      </div>
+    </div>
+    <p id="loading" class="loading" role="status">Ouverture de l’espace vendeur…</p>
+  </main>
+
+  <dialog id="order-detail" aria-labelledby="order-detail-title">
+    <header class="dialog-head"><h2 id="order-detail-title">Détail de la commande</h2><form method="dialog"><button class="close" aria-label="Fermer le détail">×</button></form></header>
+    <div class="dialog-content" id="order-detail-content"></div>
+  </dialog>
+
+  <dialog id="product-editor" aria-labelledby="product-editor-title">
+    <header class="dialog-head"><h2 id="product-editor-title">Produit</h2><form method="dialog"><button class="close" aria-label="Fermer la fiche produit">×</button></form></header>
+    <form id="product-form" class="dialog-content settings-form">
+      <label>Nom du produit<input name="name" maxlength="90" required></label>
+      <div class="form-grid"><label>Catégorie<input name="category" maxlength="45" required></label><label>Couleur<input name="colour" maxlength="50"></label></div>
+      <div class="form-grid"><label>Prix<input type="number" name="price" min="0.01" max="500000" step="0.01" required></label><label>Tailles séparées par des virgules<input name="sizes" maxlength="300" placeholder="S, M, L" required></label></div>
+      <label>Description<textarea name="description" maxlength="650" rows="3" required></textarea></label>
+      <label>Photo du produit<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-note"></label><p id="photo-note" class="muted">JPEG, PNG ou WebP. 600 Ko maximum.</p>
+      <label class="checkbox"><input type="checkbox" name="active" checked> Afficher dans la boutique</label>
+      <button type="submit" class="button primary">Enregistrer le produit</button>
+      <p id="product-editor-status" class="message" role="status"></p>
+    </form>
+  </dialog>
+</body>
+</html>
