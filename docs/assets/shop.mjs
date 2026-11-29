@@ -145,6 +145,37 @@ function openCart() {
   popup('cart');
 }
 
+function productShare(product) {
+  const url = new URL(location.href);
+  url.search = '';
+  url.hash = '';
+  url.searchParams.set('produit', product.id);
+  const section = create('div', '', 'product-share');
+  const copy = create('button', 'Copier le lien de la fiche', 'text-button');
+  const field = create('label', 'Lien de la fiche');
+  const input = create('input');
+  input.readOnly = true;
+  input.value = url.href;
+  field.hidden = true;
+  field.append(input);
+  const feedback = create('span', '', 'dialog-message');
+  feedback.setAttribute('role', 'status');
+  copy.type = 'button';
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(url.href);
+      feedback.textContent = 'Lien copié.';
+    } catch {
+      field.hidden = false;
+      input.focus();
+      input.select();
+    }
+  });
+  section.append(copy, field, feedback);
+  section.hidden = !['https:', 'http:'].includes(location.protocol);
+  return section;
+}
+
 function showProduct(product) {
   $('detail-title').textContent = product.name;
   const visual = paintVisual(create('div', '', 'product-visual'), product);
@@ -173,23 +204,28 @@ function showProduct(product) {
     $('cart-status').textContent = `${product.name} a été ajouté au panier.`;
     openCart();
   });
-  $('detail-body').replaceChildren(visual, create('p', price(product.price), 'detail-price'), create('p', `${product.colour}. ${product.description}`, 'detail-copy'), picker, add, status);
+  const detail = create('div', '', 'product-detail-content');
+  detail.append(create('p', product.category, 'kicker'), create('p', price(product.price), 'detail-price'), create('p', `${product.colour}. ${product.description}`, 'detail-copy'), picker, add, status, productShare(product));
+  $('detail-body').replaceChildren(visual, detail);
   popup('detail');
 }
 
 function renderProducts() {
   const query = fold($('search').value.trim());
   const matching = catalogue.products.filter(product => (!category || product.category === category) && fold(`${product.name} ${product.category} ${product.colour}`).includes(query));
+  const order = $('sort').value;
+  if (order === 'low') matching.sort((first, second) => first.price - second.price);
+  if (order === 'high') matching.sort((first, second) => second.price - first.price);
   $('products').replaceChildren();
   $('collection-status').textContent = matching.length === 0 ? 'Aucun produit trouvé.' : `${matching.length} ${matching.length === 1 ? 'pièce' : 'pièces'}`;
   for (const product of matching) {
     const card = $('product-template').content.cloneNode(true);
     const preview = card.querySelector('button');
-    preview.setAttribute('aria-label', `Voir ${product.name}`);
     preview.addEventListener('click', () => showProduct(product));
     paintVisual(card.querySelector('.product-visual'), product);
-    card.querySelector('h3').textContent = product.name;
-    card.querySelector('.product-meta p').textContent = product.colour;
+    card.querySelector('.product-name').textContent = product.name;
+    card.querySelector('.product-colour').textContent = product.colour;
+    preview.setAttribute('aria-label', `Voir ${product.name}, ${product.colour}, ${price(product.price)}`);
     card.querySelector('.price').textContent = price(product.price);
     $('products').append(card);
   }
@@ -236,6 +272,7 @@ async function api(path, data) {
 $('find').addEventListener('click', () => $('search').focus());
 $('checkout-form').addEventListener('input', () => { checkoutId = null; });
 $('search').addEventListener('input', () => { if (catalogue) renderProducts(); });
+$('sort').addEventListener('change', () => { if (catalogue) renderProducts(); });
 $('open-cart').addEventListener('click', () => { $('cart-status').textContent = ''; openCart(); });
 $('checkout-start').addEventListener('click', () => {
   if (!cart.length) return;
@@ -296,6 +333,8 @@ try {
   renderBrand();
   renderProducts();
   loadCart();
+  const linkedProduct = stock.get(new URLSearchParams(location.search).get('produit'));
+  if (linkedProduct) showProduct(linkedProduct);
 } catch { $('collection-status').textContent = 'La collection n’a pas pu être chargée.'; }
 renderCart();
 if (serverMode) {
