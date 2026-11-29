@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { pathToFileURL } from 'node:url';
+import { loadCatalogue, mediaPath, orderStatuses, persistCatalogue, savePhoto, validateCatalogue } from './seller-data.mjs';
 
 const mime = { '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 const minute = 60_000;
@@ -27,14 +28,14 @@ const isEmail = value => typeof value === 'string' && value.length <= 254 && ema
 const opaque = bytes => randomBytes(bytes).toString('base64url');
 const sha = value => createHash('sha256').update(value).digest('hex');
 
-async function body(request) {
+async function body(request, limit = 10_000) {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers['content-type'] ?? '')) fail(415, 'Envoie des données JSON.');
-  if (Number(request.headers['content-length']) > 10_000) fail(413, 'La demande est trop volumineuse.');
+  if (Number(request.headers['content-length']) > limit) fail(413, 'La demande est trop volumineuse.');
   const chunks = [];
   let size = 0;
   for await (const chunk of request.iterator({ destroyOnReturn: false })) {
     size += chunk.length;
-    if (size > 10_000) { request.resume(); fail(413, 'La demande est trop volumineuse.'); }
+    if (size > limit) { request.resume(); fail(413, 'La demande est trop volumineuse.'); }
     chunks.push(chunk);
   }
   let data;
@@ -44,14 +45,23 @@ async function body(request) {
   return data;
 }
 
-function validateItems(items, products) {
+function validateItems(items) {
   if (!Array.isArray(items) || !items.length || items.length > 25) fail(400, 'Le panier est vide ou invalide.');
   const seen = new Set();
   return items.map(line => {
-    const product = products.get(line?.id);
     const key = JSON.stringify([line?.id, line?.size]);
-    if (!product?.sizes.includes(line.size) || !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 10 || seen.has(key)) fail(400, 'Une pièce du panier est invalide.');
+    if (typeof line?.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,59}$/.test(line.id) || typeof line.size !== 'string' || !line.size || line.size.length > 24 || !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 10 || seen.has(key)) fail(400, 'Une pièce du panier est invalide.');
+    if (line.listedPrice !== undefined && !Number.isSafeInteger(line.listedPrice)) fail(400, 'Le prix du panier est invalide.');
     seen.add(key);
+    return { id: line.id, size: line.size, quantity: line.quantity, listedPrice: line.listedPrice };
+  });
+}
+
+function currentItems(items, products) {
+  return items.map(line => {
+    const product = products.get(line.id);
+    if (!product?.sizes.includes(line.size)) fail(400, 'Une pièce du panier est invalide ou indisponible.');
+    if (line.listedPrice !== undefined && line.listedPrice !== product.price) fail(409, 'Un prix a changé. Actualise la boutique pour vérifier ton panier.');
     return { id: product.id, name: product.name, size: line.size, quantity: line.quantity, price: product.price };
   });
 }
@@ -127,11 +137,16 @@ export async function createShop({ origin, dataDir, sendCode = null, sendOrder =
   const secure = new URL(origin).protocol === 'https:';
   const source = await readFile(new URL('./docs/index.html', import.meta.url), 'utf8');
   const index = source.replace('content="preview"', 'content="server"');
-  const catalogue = JSON.parse(await readFile(new URL('./docs/assets/catalogue.json', import.meta.url), 'utf8'));
-  const products = new Map(catalogue.products.map(product => [product.id, product]));
-  const acceptingOrders = Boolean(ordersEnabled && sendCode && sendOrder && dataDir && !catalogue.example);
+  const sellerSource = await readFile(new URL('./docs/vendeur.html', import.meta.url), 'utf8');
+  const sellerPage = sellerSource.replace('content="preview"', 'content="server"');
+  const initialCatalogue = JSON.parse(await readFile(new URL('./docs/assets/catalogue.json', import.meta.url), 'utf8'));
+  let catalogue = await loadCatalogue(initialCatalogue, dataDir);
+  let savingCatalogue = false;
+  const activeProducts = () => catalogue.products.filter(product => product.active !== false);
+  const acceptingOrders = () => Boolean(ordersEnabled && sendCode && sendOrder && dataDir && !catalogue.example);
   const orderFile = dataDir && join(dataDir, 'orders.jsonl');
   const deliveryFile = dataDir && join(dataDir, 'order-email.jsonl');
+  const statusFile = dataDir && join(dataDir, 'order-status.jsonl');
   const secret = randomBytes(32);
   const challenges = new Map();
   const sessions = new Map();
@@ -141,7 +156,7 @@ export async function createShop({ origin, dataDir, sendCode = null, sendOrder =
   const delivering = new Map();
   let mailing = false;
 
-  if (acceptingOrders) await mkdir(dataDir, { recursive: true, mode: 0o700 });
+  if (acceptingOrders()) await mkdir(dataDir, { recursive: true, mode: 0o700 });
 
   const digest = (id, code) => createHmac('sha256', secret).update(`${id}:${code}`).digest();
   const setSessionCookie = (response, token, duration) => response.setHeader('Set-Cookie', `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${duration}${secure ? '; Secure' : ''}`);
@@ -187,7 +202,7 @@ export async function createShop({ origin, dataDir, sendCode = null, sendOrder =
     prune(sessions, clock());
     const token = cookie(request);
     const key = token && sha(token);
-    if (!key || !sessions.has(key)) fail(401, 'Connecte-toi pour accéder aux demandes.');
+    if (!key || !sessions.has(key)) fail(401, 'Connecte-toi pour accéder à l’espace vendeur.');
     return key;
   }
 
@@ -213,21 +228,23 @@ export async function createShop({ origin, dataDir, sendCode = null, sendOrder =
       if (previous.fingerprint !== fingerprint) fail(409, 'Cette référence correspond à une autre commande.');
       return { number: previous.number, emailStatus: await emailOrder(previous) };
     }
+    if (!acceptingOrders()) fail(503, 'L’envoi de demandes est désactivé sur cet aperçu.');
+    const verified = currentItems(items, new Map(activeProducts().map(product => [product.id, product])));
     const now = clock();
     pruneTimes(orderTimes, now - minute);
     if (orderTimes.length >= 20) fail(429, 'Réessaie dans une minute.');
     orderTimes.push(now);
     const number = `AT-${randomBytes(5).toString('hex').toUpperCase()}`;
-    const total = items.reduce((sum, line) => sum + line.price * line.quantity, 0);
-    const order = { number, requestId, fingerprint, createdAt: new Date(now).toISOString(), ...contact, items, total, currency: catalogue.currency };
+    const total = verified.reduce((sum, line) => sum + line.price * line.quantity, 0);
+    const order = { number, requestId, fingerprint, createdAt: new Date(now).toISOString(), ...contact, items: verified, total, currency: catalogue.currency };
     await appendFile(orderFile, `${JSON.stringify(order)}\n`, { encoding: 'utf8', mode: 0o600 });
     return { number, emailStatus: await emailOrder(order) };
   }
 
   async function submitOrder(payload) {
-    if (!acceptingOrders) fail(503, 'L’envoi de demandes est désactivé sur cet aperçu.');
+    if (!ordersEnabled || !sendCode || !sendOrder || !dataDir) fail(503, 'L’envoi de demandes est désactivé sur cet aperçu.');
     const contact = validateContact(payload);
-    const items = validateItems(payload.items, products);
+    const items = validateItems(payload.items);
     const requestId = payload.requestId;
     if (typeof requestId !== 'string' || !uuid.test(requestId)) fail(400, 'Référence de commande invalide.');
     const fingerprint = sha(JSON.stringify({ contact, items: items.map(({ id, size, quantity }) => ({ id, size, quantity })) }));
@@ -243,11 +260,39 @@ export async function createShop({ origin, dataDir, sendCode = null, sendOrder =
   }
 
   async function listOrders() {
-    const [orders, deliveries] = await Promise.all([readRecords(orderFile), readRecords(deliveryFile)]);
+    const [orders, deliveries, statuses] = await Promise.all([readRecords(orderFile), readRecords(deliveryFile), readRecords(statusFile)]);
     const accepted = new Set(deliveries.filter(entry => entry.status === 'accepted').map(entry => entry.number));
+    const latest = new Map(statuses.map(entry => [entry.number, entry]));
     return orders.slice(-80).reverse().map(({ requestId, fingerprint, ...order }) => ({
-      ...order, emailStatus: accepted.has(order.number) ? 'accepted' : requestId ? 'pending' : 'legacy',
+      ...order, status: latest.get(order.number)?.status || 'new', statusUpdatedAt: latest.get(order.number)?.updatedAt ?? null,
+      emailStatus: accepted.has(order.number) ? 'accepted' : requestId ? 'pending' : 'legacy',
     }));
+  }
+
+  async function updateOrderStatus({ number, status }) {
+    if (typeof number !== 'string' || !/^AT-[A-F0-9]{10}$/.test(number) || !orderStatuses.has(status)) fail(400, 'Vérifie la commande et son statut.');
+    if (!(await readRecords(orderFile)).some(record => record.number === number)) fail(404, 'Commande introuvable.');
+    const updatedAt = new Date(clock()).toISOString();
+    await appendFile(statusFile, `${JSON.stringify({ number, status, updatedAt })}\n`, { encoding: 'utf8', mode: 0o600 });
+    return { status, updatedAt };
+  }
+
+  async function updateCatalogue(payload) {
+    if (savingCatalogue || payload.revision !== catalogue.revision) fail(409, 'Le catalogue a changé. Ouvre sa dernière version avant de réessayer.');
+    const next = validateCatalogue(payload, catalogue, catalogue.revision + 1);
+    savingCatalogue = true;
+    try {
+      if (!dataDir) fail(503, 'Configure le dossier de données du serveur.');
+      const images = new Set(next.products.map(product => product.image).filter(image => image && mediaPath.test(image)));
+      for (const file of images) {
+        const info = await stat(join(dataDir, file.slice(1))).catch(error => { if (error.code === 'ENOENT') fail(400, 'Une photo du catalogue est introuvable.'); throw error; });
+        if (!info.isFile()) fail(400, 'Une photo du catalogue est introuvable.');
+      }
+      await persistCatalogue(dataDir, next);
+    }
+    finally { savingCatalogue = false; }
+    catalogue = next;
+    return { catalogue };
   }
 
   async function retryOrderEmail({ number }) {
@@ -266,14 +311,15 @@ export async function createShop({ origin, dataDir, sendCode = null, sendOrder =
       const path = new URL(request.url, origin).pathname;
       if (!path.startsWith('/api/')) {
         if (!['GET', 'HEAD'].includes(request.method)) fail(405, 'Méthode non autorisée.');
-        if (path === '/' || path === '/index.html') {
+        if (path === '/' || path === '/index.html' || path === '/vendeur.html') {
           response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-          response.end(request.method === 'HEAD' ? undefined : index);
+          response.end(request.method === 'HEAD' ? undefined : path === '/vendeur.html' ? sellerPage : index);
           return;
         }
-        if (!asset.test(path)) fail(404, 'Page introuvable.');
+        const uploaded = mediaPath.test(path);
+        if (!(uploaded && dataDir) && !asset.test(path)) fail(404, 'Page introuvable.');
         let bytes;
-        const file = new URL(`./docs${path}`, import.meta.url);
+        const file = uploaded ? join(dataDir, path.slice(1)) : new URL(`./docs${path}`, import.meta.url);
         const extension = extname(path).toLowerCase();
         try {
           if (extension === '.mp4') { await serveVideo(file, request, response); return; }
@@ -283,19 +329,26 @@ export async function createShop({ origin, dataDir, sendCode = null, sendOrder =
         response.end(request.method === 'HEAD' ? undefined : bytes);
         return;
       }
-      if (request.method === 'GET' && path === '/api/status') return reply(response, 200, { orders: acceptingOrders, mail: Boolean(sendCode) });
+      if (request.method === 'GET' && path === '/api/status') return reply(response, 200, { orders: acceptingOrders(), mail: Boolean(sendCode) });
+      if (request.method === 'GET' && path === '/api/catalogue') return reply(response, 200, { ...catalogue, products: activeProducts() });
+      if (request.method === 'GET' && path === '/api/seller/catalogue') { requireSeller(request); return reply(response, 200, { catalogue }); }
       if (request.method === 'GET' && path === '/api/seller/orders') {
         requireSeller(request);
         return reply(response, 200, { orders: await listOrders() });
       }
       if (request.method !== 'POST') fail(405, 'Méthode non autorisée.');
       if (request.headers.origin !== origin) fail(403, 'La demande doit provenir du site de la boutique.');
-      const payload = await body(request);
+      const largeSellerRequest = path === '/api/seller/photo' || path === '/api/seller/catalogue';
+      if (largeSellerRequest) requireSeller(request);
+      const payload = await body(request, path === '/api/seller/photo' ? 830_000 : path === '/api/seller/catalogue' ? 220_000 : undefined);
       switch (path) {
         case '/api/seller/code': return reply(response, 200, await requestCode());
         case '/api/seller/verify': verifyCode(request, response, payload); return reply(response, 200, { verified: true });
         case '/api/seller/logout': sessions.delete(requireSeller(request)); setSessionCookie(response, '', 0); return reply(response, 200, { signedOut: true });
         case '/api/seller/order-email': requireSeller(request); return reply(response, 200, await retryOrderEmail(payload));
+        case '/api/seller/order-status': requireSeller(request); return reply(response, 200, await updateOrderStatus(payload));
+        case '/api/seller/catalogue': return reply(response, 200, await updateCatalogue(payload));
+        case '/api/seller/photo': return reply(response, 201, await savePhoto(dataDir, payload));
         case '/api/orders': return reply(response, 201, await submitOrder(payload));
         default: fail(404, 'Page introuvable.');
       }
