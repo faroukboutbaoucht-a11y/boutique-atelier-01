@@ -1,12 +1,18 @@
 {
   "name": "ATELIER 01",
-  "wordmark": ["ATELIER", "01"],
+  "wordmark": [
+    "ATELIER",
+    "01"
+  ],
   "example": true,
   "locale": "fr-MA",
   "currency": "MAD",
   "hero": {
     "label": "COLLECTION STREETWEAR",
-    "title": ["En tenue", "pour la rue."],
+    "title": [
+      "En tenue",
+      "pour la rue."
+    ],
     "summary": "Des coupes amples, des matières texturées et des tons faciles à associer.",
     "credit": "ATELIER 01 / LOOKBOOK"
   },
@@ -15,9 +21,740 @@
     "text": "ATELIER 01 explore un vestiaire urbain facile à porter. Un sweat ample, un tee-shirt épais et deux accessoires suffisent pour composer plusieurs silhouettes."
   },
   "products": [
-    { "id": "sweat-brut", "name": "Sweat Brut", "category": "Vêtements", "colour": "Noir charbon", "price": 44900, "quadrant": "tl", "imageAlt": "Sweat à capuche noir charbon", "sizes": ["S", "M", "L", "XL"], "description": "Sweat à capuche à épaules tombantes et poche kangourou. Sa coupe droite offre de la place pour superposer un tee-shirt." },
-    { "id": "tee-trame", "name": "Tee Trame", "category": "Vêtements", "colour": "Ivoire", "price": 21900, "quadrant": "tr", "imageAlt": "Tee-shirt ample couleur ivoire", "sizes": ["S", "M", "L", "XL"], "description": "Tee-shirt à col rond, manches larges et coupe ample. Le ton ivoire contraste avec le sweat noir de la collection." },
-    { "id": "casquette-angle", "name": "Casquette Angle", "category": "Accessoires", "colour": "Olive délavé", "price": 18900, "quadrant": "bl", "imageAlt": "Casquette olive à visière incurvée", "sizes": ["Unique"], "description": "Casquette à visière courbe dans un olive délavé. La patte arrière permet d’ajuster le tour de tête." },
-    { "id": "sac-volume", "name": "Sac Volume", "category": "Accessoires", "colour": "Noir toile", "price": 16900, "quadrant": "br", "imageAlt": "Sac noir en toile à larges anses", "sizes": ["Unique"], "description": "Sac en toile noire avec deux anses larges et une ouverture simple. Il se porte à la main ou à l’épaule." }
+    {
+      "id": "sweat-brut",
+      "name": "Sweat Brut",
+      "category": "Vêtements",
+      "colour": "Noir charbon",
+      "price": 44900,
+      "quadrant": "tl",
+      "imageAlt": "Sweat à capuche noir charbon",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Sweat à capuche à épaules tombantes et poche kangourou. Sa coupe droite offre de la place pour superposer un tee-shirt."
+    },
+    {
+      "id": "tee-trame",
+      "name": "Tee Trame",
+      "category": "Vêtements",
+      "colour": "Ivoire",
+      "price": 21900,
+      "quadrant": "tr",
+      "imageAlt": "Tee-shirt ample couleur ivoire",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "Tee-shirt à col rond, manches larges et coupe ample. Le ton ivoire contraste avec le sweat noir de la collection."
+    },
+    {
+      "id": "casquette-angle",
+      "name": "Casquette Angle",
+      "category": "Accessoires",
+      "colour": "Olive délavé",
+      "price": 18900,
+      "quadrant": "bl",
+      "imageAlt": "Casquette olive à visière incurvée",
+      "sizes": [
+        "Unique"
+      ],
+      "description": "Casquette à visière courbe dans un olive délavé. La patte arrière permet d’ajuster le tour de tête."
+    },
+    {
+      "id": "sac-volume",
+      "name": "Sac Volume",
+      "category": "Accessoires",
+      "colour": "Noir toile",
+      "price": 16900,
+      "quadrant": "br",
+      "imageAlt": "Sac noir en toile à larges anses",
+      "sizes": [
+        "Unique"
+      ],
+      "description": "Sac en toile noire avec deux anses larges et une ouverture simple. Il se porte à la main ou à l’épaule."
+    },
+    {
+      "id": "tee-azur",
+      "name": "Tee Azur",
+      "category": "Vêtements",
+      "colour": "Écru",
+      "price": 23900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-tee-azur.jpg",
+      "imageAlt": "Tee Azur, écru",
+      "description": "Un tee-shirt boxy au col rond, avec une ligne d’épaule basse et un ourlet droit."
+    },
+    {
+      "id": "tee-dune",
+      "name": "Tee Dune",
+      "category": "Vêtements",
+      "colour": "Brun terre",
+      "price": 22900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-tee-dune.jpg",
+      "imageAlt": "Tee Dune, brun terre",
+      "description": "Un tee-shirt ample à manches courtes qui se porte seul ou sous un sweat ouvert."
+    },
+    {
+      "id": "tee-quai",
+      "name": "Tee Quai",
+      "category": "Vêtements",
+      "colour": "Bleu marine",
+      "price": 24900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-tee-quai.jpg",
+      "imageAlt": "Tee Quai, bleu marine",
+      "description": "Un tee-shirt à col rond avec une poche poitrine plaquée et une coupe droite."
+    },
+    {
+      "id": "tee-jardin",
+      "name": "Tee Jardin",
+      "category": "Vêtements",
+      "colour": "Vert sauge",
+      "price": 22900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-tee-jardin.jpg",
+      "imageAlt": "Tee Jardin, vert sauge",
+      "description": "Un tee-shirt à col rond aux manches simples et à la coupe relax."
+    },
+    {
+      "id": "tee-maree",
+      "name": "Tee Marée",
+      "category": "Vêtements",
+      "colour": "Noir et écru",
+      "price": 25900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-tee-maree.jpg",
+      "imageAlt": "Tee Marée, noir et écru",
+      "description": "Un tee-shirt à rayures horizontales, avec des manches courtes et un col rond."
+    },
+    {
+      "id": "tee-argile",
+      "name": "Tee Argile",
+      "category": "Vêtements",
+      "colour": "Rouille",
+      "price": 23900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-tee-argile.jpg",
+      "imageAlt": "Tee Argile, rouille",
+      "description": "Un tee-shirt à buste large et épaules tombantes dans un ton rouille profond."
+    },
+    {
+      "id": "tee-ligne",
+      "name": "Tee Ligne",
+      "category": "Vêtements",
+      "colour": "Gris pierre",
+      "price": 27900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-tee-ligne.jpg",
+      "imageAlt": "Tee Ligne, gris pierre",
+      "description": "Un tee-shirt à manches longues et ourlet droit, facile à superposer avec une veste."
+    },
+    {
+      "id": "tee-bouton",
+      "name": "Tee Bouton",
+      "category": "Vêtements",
+      "colour": "Noir",
+      "price": 25900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-tee-bouton.jpg",
+      "imageAlt": "Tee Bouton, noir",
+      "description": "Un tee-shirt Henley avec une courte patte à boutons et une coupe droite."
+    },
+    {
+      "id": "tee-contraste",
+      "name": "Tee Contraste",
+      "category": "Vêtements",
+      "colour": "Blanc et noir",
+      "price": 22900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-tee-contraste.jpg",
+      "imageAlt": "Tee Contraste, blanc et noir",
+      "description": "Un tee-shirt blanc à col et bordures de manches noirs, avec une coupe droite."
+    },
+    {
+      "id": "hoodie-sable",
+      "name": "Hoodie Sable",
+      "category": "Vêtements",
+      "colour": "Beige sable",
+      "price": 45900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-hoodie-sable.jpg",
+      "imageAlt": "Hoodie Sable, beige sable",
+      "description": "Un sweat à capuche et poche kangourou, avec un bas resserré et des épaules souples."
+    },
+    {
+      "id": "hoodie-piste",
+      "name": "Hoodie Piste",
+      "category": "Vêtements",
+      "colour": "Olive délavé",
+      "price": 52900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-hoodie-piste.jpg",
+      "imageAlt": "Hoodie Piste, olive délavé",
+      "description": "Un sweat à capuche zippé sur toute la longueur, à porter ouvert en superposition."
+    },
+    {
+      "id": "sweat-encre",
+      "name": "Sweat Encre",
+      "category": "Vêtements",
+      "colour": "Noir",
+      "price": 38900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-sweat-encre.jpg",
+      "imageAlt": "Sweat Encre, noir",
+      "description": "Un sweat à col rond avec poignets côtelés et une coupe ample."
+    },
+    {
+      "id": "gilet-traverse",
+      "name": "Gilet Traverse",
+      "category": "Vêtements",
+      "colour": "Gris charbon",
+      "price": 34900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-gilet-traverse.jpg",
+      "imageAlt": "Gilet Traverse, gris charbon",
+      "description": "Un gilet sans manches en polaire, avec fermeture zippée sur le devant."
+    },
+    {
+      "id": "hoodie-grenat",
+      "name": "Hoodie Grenat",
+      "category": "Vêtements",
+      "colour": "Bordeaux",
+      "price": 45900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-hoodie-grenat.jpg",
+      "imageAlt": "Hoodie Grenat, bordeaux",
+      "description": "Un sweat bordeaux à capuche, avec emmanchures basses et poche à deux entrées."
+    },
+    {
+      "id": "sweat-atelier",
+      "name": "Sweat Atelier",
+      "category": "Vêtements",
+      "colour": "Crème",
+      "price": 39900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-sweat-atelier.jpg",
+      "imageAlt": "Sweat Atelier, crème",
+      "description": "Un sweat crème à col rond, avec des coutures visibles et une encolure côtelée."
+    },
+    {
+      "id": "sweat-dock",
+      "name": "Sweat Dock",
+      "category": "Vêtements",
+      "colour": "Bleu marine",
+      "price": 42900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-sweat-dock.jpg",
+      "imageAlt": "Sweat Dock, bleu marine",
+      "description": "Un sweat à col montant et quart de zip pour ajuster l’ouverture au cou."
+    },
+    {
+      "id": "hoodie-brume",
+      "name": "Hoodie Brume",
+      "category": "Vêtements",
+      "colour": "Gris chiné",
+      "price": 49900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-hoodie-brume.jpg",
+      "imageAlt": "Hoodie Brume, gris chiné",
+      "description": "Un sweat gris chiné à capuche, zip intégral et poches frontales fendues."
+    },
+    {
+      "id": "sweat-foret",
+      "name": "Sweat Forêt",
+      "category": "Vêtements",
+      "colour": "Vert forêt",
+      "price": 38900,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "image": "./assets/piece-sweat-foret.jpg",
+      "imageAlt": "Sweat Forêt, vert forêt",
+      "description": "Un sweat à col rond et poignets côtelés dans un vert forêt sombre."
+    },
+    {
+      "id": "cargo-nuit",
+      "name": "Cargo Nuit",
+      "category": "Vêtements",
+      "colour": "Noir",
+      "price": 48900,
+      "sizes": [
+        "36",
+        "38",
+        "40",
+        "42",
+        "44"
+      ],
+      "image": "./assets/piece-cargo-nuit.jpg",
+      "imageAlt": "Cargo Nuit, noir",
+      "description": "Un pantalon cargo à jambe droite, poches latérales et bas ouvert."
+    },
+    {
+      "id": "cargo-ripstop",
+      "name": "Cargo Ripstop",
+      "category": "Vêtements",
+      "colour": "Olive",
+      "price": 50900,
+      "sizes": [
+        "36",
+        "38",
+        "40",
+        "42",
+        "44"
+      ],
+      "image": "./assets/piece-cargo-ripstop.jpg",
+      "imageAlt": "Cargo Ripstop, olive",
+      "description": "Un pantalon cargo olive avec poches plaquées sur les cuisses et une jambe ample."
+    },
+    {
+      "id": "jean-jetee",
+      "name": "Jean Jetée",
+      "category": "Vêtements",
+      "colour": "Indigo brut",
+      "price": 54900,
+      "sizes": [
+        "36",
+        "38",
+        "40",
+        "42",
+        "44"
+      ],
+      "image": "./assets/piece-jean-jetee.jpg",
+      "imageAlt": "Jean Jetée, indigo brut",
+      "description": "Un jean indigo à jambes larges, avec cinq poches et surpiqûres contrastantes."
+    },
+    {
+      "id": "pantalon-pli",
+      "name": "Pantalon Pli",
+      "category": "Vêtements",
+      "colour": "Beige sable",
+      "price": 45900,
+      "sizes": [
+        "36",
+        "38",
+        "40",
+        "42",
+        "44"
+      ],
+      "image": "./assets/piece-pantalon-pli.jpg",
+      "imageAlt": "Pantalon Pli, beige sable",
+      "description": "Un pantalon beige à pinces, taille montée et volume droit."
+    },
+    {
+      "id": "jogger-gris",
+      "name": "Jogger Gris",
+      "category": "Vêtements",
+      "colour": "Gris chiné",
+      "price": 34900,
+      "sizes": [
+        "36",
+        "38",
+        "40",
+        "42",
+        "44"
+      ],
+      "image": "./assets/piece-jogger-gris.jpg",
+      "imageAlt": "Jogger Gris, gris chiné",
+      "description": "Un jogging à taille élastique, conçu avec de l’aisance au niveau des cuisses."
+    },
+    {
+      "id": "jean-falaise",
+      "name": "Jean Falaise",
+      "category": "Vêtements",
+      "colour": "Écru",
+      "price": 48900,
+      "sizes": [
+        "36",
+        "38",
+        "40",
+        "42",
+        "44"
+      ],
+      "image": "./assets/piece-jean-falaise.jpg",
+      "imageAlt": "Jean Falaise, écru",
+      "description": "Un jean droit écru qui contraste avec les sweats charbon ou marine."
+    },
+    {
+      "id": "short-canvas",
+      "name": "Short Canvas",
+      "category": "Vêtements",
+      "colour": "Noir",
+      "price": 29900,
+      "sizes": [
+        "36",
+        "38",
+        "40",
+        "42",
+        "44"
+      ],
+      "image": "./assets/piece-short-canvas.jpg",
+      "imageAlt": "Short Canvas, noir",
+      "description": "Un short noir en toile, à jambe droite et poches latérales."
+    },
+    {
+      "id": "short-piste",
+      "name": "Short Piste",
+      "category": "Vêtements",
+      "colour": "Olive",
+      "price": 31900,
+      "sizes": [
+        "36",
+        "38",
+        "40",
+        "42",
+        "44"
+      ],
+      "image": "./assets/piece-short-piste.jpg",
+      "imageAlt": "Short Piste, olive",
+      "description": "Un short cargo olive avec poches plaquées et une coupe qui arrive au genou."
+    },
+    {
+      "id": "bermuda-indigo",
+      "name": "Bermuda Indigo",
+      "category": "Vêtements",
+      "colour": "Bleu indigo",
+      "price": 33900,
+      "sizes": [
+        "36",
+        "38",
+        "40",
+        "42",
+        "44"
+      ],
+      "image": "./assets/piece-bermuda-indigo.jpg",
+      "imageAlt": "Bermuda Indigo, bleu indigo",
+      "description": "Un bermuda en denim bleu, à jambe large et ourlet droit."
+    },
+    {
+      "id": "casquette-signal",
+      "name": "Casquette Signal",
+      "category": "Accessoires",
+      "colour": "Gris charbon",
+      "price": 17900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-casquette-signal.jpg",
+      "imageAlt": "Casquette Signal, gris charbon",
+      "description": "Une casquette souple à visière incurvée dans un gris charbon."
+    },
+    {
+      "id": "casquette-lumiere",
+      "name": "Casquette Lumière",
+      "category": "Accessoires",
+      "colour": "Écru",
+      "price": 17900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-casquette-lumiere.jpg",
+      "imageAlt": "Casquette Lumière, écru",
+      "description": "Une casquette écrue à calotte souple, assortie aux hauts clairs."
+    },
+    {
+      "id": "casquette-quai",
+      "name": "Casquette Quai",
+      "category": "Accessoires",
+      "colour": "Bleu marine",
+      "price": 18900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-casquette-quai.jpg",
+      "imageAlt": "Casquette Quai, bleu marine",
+      "description": "Une casquette marine unie avec visière courbe."
+    },
+    {
+      "id": "casquette-sillon",
+      "name": "Casquette Sillon",
+      "category": "Accessoires",
+      "colour": "Brun",
+      "price": 19900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-casquette-sillon.jpg",
+      "imageAlt": "Casquette Sillon, brun",
+      "description": "Une casquette brune en velours côtelé, avec visière incurvée."
+    },
+    {
+      "id": "bonnet-mousse",
+      "name": "Bonnet Mousse",
+      "category": "Accessoires",
+      "colour": "Vert mousse",
+      "price": 14900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-bonnet-mousse.jpg",
+      "imageAlt": "Bonnet Mousse, vert mousse",
+      "description": "Un bonnet côtelé avec revers dans un vert mousse profond."
+    },
+    {
+      "id": "bonnet-nuit",
+      "name": "Bonnet Nuit",
+      "category": "Accessoires",
+      "colour": "Noir",
+      "price": 13900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-bonnet-nuit.jpg",
+      "imageAlt": "Bonnet Nuit, noir",
+      "description": "Un bonnet noir à maille côtelée et revers large."
+    },
+    {
+      "id": "bonnet-octobre",
+      "name": "Bonnet Octobre",
+      "category": "Accessoires",
+      "colour": "Rouille",
+      "price": 14900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-bonnet-octobre.jpg",
+      "imageAlt": "Bonnet Octobre, rouille",
+      "description": "Un bonnet à revers dont le ton rouille réchauffe une tenue sombre."
+    },
+    {
+      "id": "bob-sable",
+      "name": "Bob Sable",
+      "category": "Accessoires",
+      "colour": "Beige sable",
+      "price": 18900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-bob-sable.jpg",
+      "imageAlt": "Bob Sable, beige sable",
+      "description": "Un bob en toile beige, avec bord souple et surpiqûres circulaires."
+    },
+    {
+      "id": "bob-nuit",
+      "name": "Bob Nuit",
+      "category": "Accessoires",
+      "colour": "Noir",
+      "price": 18900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-bob-nuit.jpg",
+      "imageAlt": "Bob Nuit, noir",
+      "description": "Un bob noir en coton à bord souple. Mesure ton tour de tête pour comparer sa taille."
+    },
+    {
+      "id": "tote-jardin",
+      "name": "Tote Jardin",
+      "category": "Accessoires",
+      "colour": "Olive",
+      "price": 17900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-tote-jardin.jpg",
+      "imageAlt": "Tote Jardin, olive",
+      "description": "Un tote en toile olive avec deux anses pour un porté à la main ou à l’épaule."
+    },
+    {
+      "id": "tote-clair",
+      "name": "Tote Clair",
+      "category": "Accessoires",
+      "colour": "Écru",
+      "price": 16900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-tote-clair.jpg",
+      "imageAlt": "Tote Clair, écru",
+      "description": "Un tote écru à ouverture simple et anses longues."
+    },
+    {
+      "id": "sac-crete",
+      "name": "Sac Crête",
+      "category": "Accessoires",
+      "colour": "Gris charbon",
+      "price": 38900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-sac-crete.jpg",
+      "imageAlt": "Sac Crête, gris charbon",
+      "description": "Un sac à dos au volume compact, avec deux bretelles et une poche frontale."
+    },
+    {
+      "id": "sac-escale",
+      "name": "Sac Escale",
+      "category": "Accessoires",
+      "colour": "Brun",
+      "price": 24900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-sac-escale.jpg",
+      "imageAlt": "Sac Escale, brun",
+      "description": "Un petit sac de forme rectangulaire avec une bandoulière large."
+    },
+    {
+      "id": "banane-vague",
+      "name": "Banane Vague",
+      "category": "Accessoires",
+      "colour": "Bleu marine",
+      "price": 21900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-banane-vague.jpg",
+      "imageAlt": "Banane Vague, bleu marine",
+      "description": "Une banane marine en forme de croissant, portée près du corps."
+    },
+    {
+      "id": "pochette-clip",
+      "name": "Pochette Clip",
+      "category": "Accessoires",
+      "colour": "Noir",
+      "price": 10900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-pochette-clip.jpg",
+      "imageAlt": "Pochette Clip, noir",
+      "description": "Une petite pochette en toile avec fermeture zippée pour regrouper des objets."
+    },
+    {
+      "id": "ceinture-ligne",
+      "name": "Ceinture Ligne",
+      "category": "Accessoires",
+      "colour": "Olive",
+      "price": 12900,
+      "sizes": [
+        "Unique"
+      ],
+      "image": "./assets/piece-ceinture-ligne.jpg",
+      "imageAlt": "Ceinture Ligne, olive",
+      "description": "Une ceinture olive en sangle avec fermoir métallique."
+    },
+    {
+      "id": "chaussettes-trame",
+      "name": "Chaussettes Trame",
+      "category": "Accessoires",
+      "colour": "Ivoire",
+      "price": 6900,
+      "sizes": [
+        "36–40",
+        "41–45"
+      ],
+      "image": "./assets/piece-chaussettes-trame.jpg",
+      "imageAlt": "Chaussettes Trame, ivoire",
+      "description": "Une paire de chaussettes ivoire mi-hautes avec bord côtelé."
+    },
+    {
+      "id": "chaussettes-charbon",
+      "name": "Chaussettes Charbon",
+      "category": "Accessoires",
+      "colour": "Gris charbon",
+      "price": 6900,
+      "sizes": [
+        "36–40",
+        "41–45"
+      ],
+      "image": "./assets/piece-chaussettes-charbon.jpg",
+      "imageAlt": "Chaussettes Charbon, gris charbon",
+      "description": "Une paire de chaussettes charbon mi-hautes à bord côtelé."
+    }
   ]
 }

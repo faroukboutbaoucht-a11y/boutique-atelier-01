@@ -1,6 +1,6 @@
 export const categories = [
-  { id: 'vetements', title: 'Vêtements', photo: 'hero', intro: 'Des volumes amples, du charbon à l’ivoire. Découvre les hauts de la collection et compare leurs coupes.' },
-  { id: 'accessoires', title: 'Accessoires', photo: 'editorial-detail', intro: 'Une casquette olive et un sac noir en toile pour composer les silhouettes de la collection.' },
+  { id: 'vetements', title: 'Vêtements', photo: 'hero', intro: 'Tee-shirts, sweats, pantalons et shorts. Compare les coupes et compose une silhouette du haut au bas.' },
+  { id: 'accessoires', title: 'Accessoires', photo: 'editorial-detail', intro: 'Casquettes, bonnets, sacs et accessoires pour compléter une tenue ou retrouver une pièce du lookbook.' },
 ];
 
 export const piecePages = {
@@ -23,5 +23,5 @@ export const additionalPages = [
   ...categories.map(({ id }) => id),
   ...Object.keys(piecePages).map(id => `piece-${id}`),
   ...films.map(({ id }) => `film-${id}`),
-  'aide', 'guide-des-tailles', 'questions-frequentes',
+  'aide', 'guide-des-tailles', 'questions-frequentes', 'produit', 'assistant',
 ];
