@@ -23,3 +23,7 @@ Créer une photo de mode 3:2 dans une rue de Casablanca, à la lumière chaude d
 ## Photos des 45 pièces
 
 Cinq planches ImageGen ont servi de base aux photos de produits `docs/assets/piece-*.jpg`. Chaque planche présente neuf produits en grille 3 × 3, photographiés de dessus sur un fond taupe clair. Chaque pièce est centrée seule dans sa case, avec une marge pour le recadrage. Les groupes couvrent les tee-shirts, les sweats et gilets, les pantalons et shorts, les casquettes et bonnets, puis les sacs et petits accessoires. Les fichiers JPEG contiennent une seule pièce par photo.
+
+## Visuel de l’accueil
+
+`docs/assets/home-campagne.jpg` est une photo de campagne créée avec ImageGen. Le cadrage vertical montre deux modèles adultes sur une terrasse à Casablanca, avec un tee-shirt clair à col contrasté, un cargo olive et un sweat zippé. La palette associe l’olive, le beige et le gris charbon.
