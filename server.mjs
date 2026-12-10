@@ -7,6 +7,7 @@ import { pipeline } from 'node:stream/promises';
 import { pathToFileURL } from 'node:url';
 import { loadCatalogue, mediaPath, orderStatuses, persistCatalogue, savePhoto, validateCatalogue } from './seller-data.mjs';
 import { createGmail, isEmail, sendTo } from './gmail.mjs';
+import { additionalPages } from './docs/assets/pages-data.mjs';
 
 const mime = { '.css': 'text/css; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 const minute = 60_000;
@@ -134,7 +135,8 @@ function cookie(request) {
 
 export async function createShop({ origin, dataDir, sendCode = null, sendOrder = null, ordersEnabled = false, clock = Date.now }) {
   const secure = new URL(origin).protocol === 'https:';
-  const publicPages = new Map(await Promise.all(['index', 'collection', 'lookbook', 'studio', 'vendeur'].map(async name => {
+  const pageNames = ['index', 'collection', 'lookbook', 'studio', 'vendeur', ...additionalPages];
+  const publicPages = new Map(await Promise.all(pageNames.map(async name => {
     const path = `/${name}.html`;
     const source = await readFile(new URL(`./docs${path}`, import.meta.url), 'utf8');
     return [path, source.replace('content="preview"', 'content="server"')];
