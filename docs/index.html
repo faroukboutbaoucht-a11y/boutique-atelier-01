@@ -3,40 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Découvrez la collection streetwear ATELIER 01, les films du lookbook et les silhouettes du studio.">
+  <meta name="description" content="Accueil ATELIER 01. Explore les vêtements, les accessoires, les films du lookbook et l’aide à l’achat.">
   <meta name="boutique-runtime" content="preview">
   <meta name="theme-color" content="#f5f1e7">
-  <title>ATELIER 01 — Boutique streetwear</title>
+  <title>ATELIER 01 — Accueil</title>
   <link rel="stylesheet" href="./assets/shop.css?v=7">
-  <link rel="stylesheet" href="./assets/editorial.css?v=9">
-  <script type="module" src="./assets/site.mjs?v=9"></script>
+  <link rel="stylesheet" href="./assets/editorial.css?v=10">
+  <script type="module" src="./assets/site.mjs?v=10"></script>
 </head>
-<body data-page="home" data-page-title="Boutique streetwear">
+<body data-page="home" data-page-title="Accueil">
   <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="site-header">
     <div class="frame topbar">
       <a href="./" class="wordmark" data-wordmark aria-label="ATELIER 01, accueil">ATELIER<span>01</span></a>
-      <nav aria-label="Navigation principale"><a href="./collection.html">Collection</a><a href="./lookbook.html">Lookbook</a><a href="./studio.html">Le studio</a><a href="./aide.html">Aide</a></nav>
+      <nav aria-label="Navigation principale"><a href="./" aria-current="page">Accueil</a><a href="./collection.html">Collection</a><a href="./lookbook.html">Lookbook</a><a href="./studio.html">Le studio</a><a href="./aide.html">Aide</a></nav>
       <div class="nav-actions"><a href="./collection.html?panier=1" class="cart-toggle cart-link">Panier</a></div>
     </div>
   </header>
   <main id="contenu" tabindex="-1">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-visual" aria-hidden="true"></div>
-      <div class="frame hero-content">
-        <div class="hero-copy">
+    <section class="home-masthead" aria-labelledby="hero-title">
+      <div class="frame home-hero-layout">
+        <div class="home-hero-copy">
           <p class="kicker" id="hero-label">COLLECTION STREETWEAR</p>
           <h1 id="hero-title">En tenue<br>pour la rue.</h1>
           <p id="hero-summary">Des coupes amples, des matières texturées et des tons faciles à associer.</p>
-          <div class="hero-actions"><a href="./collection.html" class="button primary">Explorer la collection</a><a href="./lookbook.html" class="hero-text-link"><span class="play-icon" aria-hidden="true"></span> Voir les films</a></div>
+          <div class="interior-actions"><a href="./collection.html" class="button home-primary">Explorer la collection</a><a href="./lookbook.html" class="button outline"><span class="play-icon" aria-hidden="true"></span> Voir les films</a></div>
         </div>
-        <span class="hero-credit" id="hero-credit">ATELIER 01 / LOOKBOOK</span>
+        <figure class="home-hero-picture">
+          <img id="home-hero-image" src="./assets/home-campagne.jpg" width="960" height="1200" fetchpriority="high" alt="Deux silhouettes streetwear sur une terrasse à Casablanca">
+          <figcaption id="hero-credit">ATELIER 01 / LOOKBOOK</figcaption>
+        </figure>
       </div>
     </section>
 
     <section class="frame home-collection editorial-section" id="collection" aria-labelledby="collection-title">
       <div class="section-heading"><h2 id="collection-title">La collection</h2><a href="./collection.html" class="button outline">Tout voir</a></div>
-      <nav class="category-links" aria-label="Rayons de la boutique"><a href="./vetements.html" class="button outline">Vêtements</a><a href="./accessoires.html" class="button outline">Accessoires</a></nav>
+      <nav class="home-categories" aria-label="Rayons de la boutique">
+        <a class="home-category" href="./vetements.html">
+          <img class="home-category-clothing" src="./assets/hero.jpg" width="1440" height="960" loading="lazy" decoding="async" alt="">
+          <span>Vêtements <small data-category-count="Vêtements"></small></span>
+        </a>
+        <a class="home-category" href="./accessoires.html">
+          <img src="./assets/editorial-detail.jpg" width="1440" height="810" loading="lazy" decoding="async" alt="">
+          <span>Accessoires <small data-category-count="Accessoires"></small></span>
+        </a>
+      </nav>
+    </section>
+
+    <section class="frame home-selection" aria-labelledby="selection-title">
+      <div class="section-heading"><h2 id="selection-title">À découvrir</h2></div>
       <div id="featured-products" class="featured-grid"></div>
       <noscript><a href="./collection.html">Ouvrir le catalogue</a></noscript>
     </section>
@@ -56,12 +71,12 @@
     </section>
     <aside class="frame related-strip" aria-labelledby="home-help-title">
       <div><h2 id="home-help-title">Préparer son panier</h2><p>Retrouve les repères de taille et les réponses sur la commande.</p></div>
-      <a href="./aide.html" class="button outline">Aide à l’achat</a>
+      <div class="interior-actions"><a href="./assistant.html" class="button primary">Poser une question</a><a href="./aide.html" class="button outline">Aide à l’achat</a></div>
     </aside>
   </main>
   <footer><div class="frame footer-inner editorial-footer">
     <a href="./" class="wordmark" data-wordmark aria-label="ATELIER 01, accueil">ATELIER<span>01</span></a>
-    <nav aria-label="Navigation de pied de page"><a href="./collection.html">Collection</a><a href="./lookbook.html">Lookbook</a><a href="./studio.html">Le studio</a><a href="./aide.html">Aide</a></nav>
+    <nav aria-label="Navigation de pied de page"><a href="./">Accueil</a><a href="./collection.html">Collection</a><a href="./lookbook.html">Lookbook</a><a href="./studio.html">Le studio</a><a href="./aide.html">Aide</a></nav>
     <a href="./vendeur.html" class="footer-action">Espace vendeur</a>
   </div></footer>
 </body>
