@@ -1,3 +1,5 @@
+import { piecePages } from './pages-data.mjs?v=8';
+
 export const serverMode = document.querySelector('meta[name="boutique-runtime"]').content === 'server';
 const page = document.body.dataset.page;
 const directory = new URL('./', location.href);
@@ -9,6 +11,7 @@ export const cataloguePromise = fetch(serverMode ? '/api/catalogue' : catalogueF
 });
 
 export function productLink(id) {
+  if (Object.hasOwn(piecePages, id)) return new URL(`piece-${id}.html`, directory);
   const url = new URL('collection.html', directory);
   url.searchParams.set('produit', id);
   return url;
@@ -19,6 +22,8 @@ export function paintVisual(node, product) {
     node.dataset.custom = '';
     node.style.setProperty('--item-image', `url(${JSON.stringify(product.image)})`);
   } else {
+    delete node.dataset.custom;
+    node.style.removeProperty('--item-image');
     node.dataset.quadrant = product.quadrant;
   }
   node.setAttribute('aria-label', product.imageAlt || product.name);
@@ -55,9 +60,14 @@ function renderHome(brand) {
   document.getElementById('hero-credit').textContent = brand.hero.credit;
   if (brand.hero.image) document.documentElement.style.setProperty('--hero-image', `url(${JSON.stringify(brand.hero.image)})`);
 
+  renderFeatured(brand, brand.products.slice(0, 3));
+}
+
+function renderFeatured(brand, products) {
   const format = new Intl.NumberFormat(brand.locale, { style: 'currency', currency: brand.currency });
   const grid = document.getElementById('featured-products');
-  for (const product of brand.products.slice(0, 3)) {
+  grid.replaceChildren();
+  for (const product of products) {
     const link = document.createElement('a');
     link.className = 'featured-product';
     link.href = productLink(product.id);
@@ -77,6 +87,28 @@ function renderHome(brand) {
   }
 }
 
+function renderCategory(brand, category) {
+  const selected = brand.products.filter(product => product.category === category);
+  renderFeatured(brand, selected);
+  document.getElementById('category-empty').hidden = selected.length > 0;
+}
+
+function renderPiece(brand, product) {
+  if (!product) {
+    document.getElementById('product-page-detail').hidden = true;
+    document.querySelector('[data-product-related]').hidden = true;
+    document.getElementById('product-unavailable').hidden = false;
+    return;
+  }
+  document.title = `${brand.name} — ${product.name}`;
+  paintVisual(document.getElementById('page-product-image'), product);
+  const format = new Intl.NumberFormat(brand.locale, { style: 'currency', currency: brand.currency });
+  for (const [field, value] of Object.entries({
+    title: product.name, category: product.category, price: format.format(product.price / 100),
+    description: product.description, colour: product.colour, sizes: product.sizes.join(' · '),
+  })) document.getElementById(`page-product-${field}`).textContent = value;
+}
+
 if (page === 'home') {
   const product = new URLSearchParams(location.search).get('produit');
   if (product) location.replace(productLink(product));
@@ -86,18 +118,22 @@ cataloguePromise.then(brand => {
   renderWordmarks(brand);
   renderStudio(brand);
   if (page === 'home') renderHome(brand);
-  const available = new Map(brand.products.map(product => [product.id, product.name]));
-  for (const list of document.querySelectorAll('[data-look-products]')) {
-    for (const link of list.querySelectorAll('a')) {
-      const name = available.get(new URL(link.href).searchParams.get('produit'));
-      if (name) link.textContent = name;
+  const available = new Map(brand.products.map(product => [product.id, product]));
+  if (document.body.dataset.category) renderCategory(brand, document.body.dataset.category);
+  if (document.body.dataset.productId) renderPiece(brand, available.get(document.body.dataset.productId));
+  for (const list of document.querySelectorAll('[data-live-pieces]')) {
+    for (const link of list.querySelectorAll('[data-piece-link]')) {
+      const product = available.get(link.dataset.pieceLink);
+      if (product) link.textContent = product.name;
       else link.closest('li').remove();
     }
     list.hidden = list.children.length === 0;
+    const group = list.closest('[data-piece-group]');
+    if (group) group.hidden = list.hidden;
   }
 }).catch(() => {
   const grid = document.getElementById('featured-products');
-  if (grid) grid.hidden = true;
+  if (grid && page === 'home') grid.hidden = true;
 });
 
 if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {

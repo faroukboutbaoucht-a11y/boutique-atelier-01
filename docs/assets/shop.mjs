@@ -1,4 +1,4 @@
-import { cataloguePromise, paintVisual, productLink, serverMode } from './site.mjs?v=7';
+import { cataloguePromise, paintVisual, productLink, serverMode } from './site.mjs?v=8';
 
 const $ = id => document.getElementById(id);
 const currencyFallback = { locale: 'fr-MA', currency: 'MAD' };
@@ -187,7 +187,14 @@ function showProduct(product) {
     openCart();
   });
   const detail = create('div', '', 'product-detail-content');
-  detail.append(create('p', product.category, 'kicker'), create('p', price(product.price), 'detail-price'), create('p', `${product.colour}. ${product.description}`, 'detail-copy'), picker, add, status, productShare(product));
+  const pageUrl = productLink(product.id);
+  detail.append(create('p', product.category, 'kicker'), create('p', price(product.price), 'detail-price'), create('p', `${product.colour}. ${product.description}`, 'detail-copy'), picker, add, status);
+  if (!pageUrl.search) {
+    const pageLink = create('a', 'Voir la page de la pièce', 'detail-page-link');
+    pageLink.href = pageUrl;
+    detail.append(pageLink);
+  }
+  detail.append(productShare(product));
   $('detail-body').replaceChildren(visual, detail);
   popup('detail');
 }
