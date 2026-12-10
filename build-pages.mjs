@@ -23,6 +23,8 @@ function shell({ title, description, active, content, data = '' }) {
   <meta name="description" content="${escape(description)}">
   <meta name="boutique-runtime" content="preview">
   <meta name="theme-color" content="#f5f1e7">
+  <link rel="icon" href="./assets/favicon-atelier.png" type="image/png" sizes="64x64">
+  <link rel="apple-touch-icon" href="./assets/apple-icon-atelier.png" sizes="180x180">
   <title>ATELIER 01 — ${escape(title)}</title>
   <link rel="stylesheet" href="./assets/shop.css?v=7">
   <link rel="stylesheet" href="./assets/editorial.css?v=10">
