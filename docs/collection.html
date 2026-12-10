@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#f5f1e7">
   <title>ATELIER 01 — Collection</title>
   <link rel="stylesheet" href="./assets/shop.css?v=7">
-  <link rel="stylesheet" href="./assets/editorial.css?v=8">
-  <script type="module" src="./assets/shop.mjs?v=8"></script>
+  <link rel="stylesheet" href="./assets/editorial.css?v=9">
+  <script type="module" src="./assets/shop.mjs?v=9"></script>
 </head>
 <body data-page="collection" data-page-title="Collection">
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -33,6 +33,11 @@
       </div>
       <p class="collection-status" id="collection-status" role="status"></p>
       <div class="product-grid" id="products"></div>
+      <nav class="catalogue-pages" id="pagination" aria-label="Pages de la collection" hidden>
+        <button type="button" class="button outline" id="previous-products">Précédente</button>
+        <p id="page-status" role="status"></p>
+        <button type="button" class="button outline" id="next-products">Suivante</button>
+      </nav>
     </section>
     <aside class="frame related-strip" aria-labelledby="related-title"><div><h2 id="related-title">Les pièces portées</h2><p>Retrouve les vêtements et accessoires dans les films de la collection.</p></div><a class="button outline" href="./lookbook.html">Voir le lookbook</a></aside>
   </main>
