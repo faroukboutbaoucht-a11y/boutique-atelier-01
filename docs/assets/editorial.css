@@ -100,7 +100,8 @@
 .player-file { color: var(--accent); text-underline-offset: .26em; display: inline-flex; align-items: center; min-height: 44px; }
 .lookbook-hero :focus-visible { outline-color: var(--accent); }
 .film-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.2rem; padding: 0; list-style: none; margin: 0; }
-.film-card-link { display: block; color: var(--ink); text-decoration: none; height: 100%; border-bottom: 1px solid var(--line); }
+.film-card { display: flex; flex-direction: column; }
+.film-card-link { display: block; flex: 1; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
 .film-card-link[aria-current="true"] { border-color: #566536; }
 .film-card-copy { display: grid; align-content: start; gap: .2rem; padding: .75rem 0 .9rem; }
 .film-card-copy strong { font-size: clamp(1.1rem, 2vw, 1.4rem); letter-spacing: -.03em; line-height: 1.15; }
@@ -126,12 +127,80 @@
 .related-strip p { color: var(--muted); }
 .related-strip .button { flex: 0 0 auto; }
 
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.5rem;
+  color: var(--muted);
+  font-size: .9rem;
+  margin-block: 0 1.5rem;
+}
+
+.breadcrumbs a { position: relative; text-underline-offset: .25em; }
+.breadcrumbs a + a::before { content: "/"; position: absolute; left: -.94rem; opacity: .6; }
+.interior-heading { padding-block: clamp(2.3rem, 6vw, 6rem) clamp(1.7rem, 4.5vw, 3.5rem); }
+.interior-heading h1, .product-page-copy h1 {
+  font-size: var(--headline);
+  line-height: .92;
+  letter-spacing: -.072em;
+  overflow-wrap: anywhere;
+}
+
+.interior-heading > p { max-width: 54ch; margin-top: 1.15rem; color: var(--muted); font-size: 1.12rem; }
+.interior-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.category-links { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1.1rem 0; }
+.category-links .button { min-height: 42px; padding-block: .58rem; }
+.category-hero { background: #eee9dc; padding-bottom: 1px; }
+.category-photo { height: clamp(14rem, 30vw, 26rem); overflow: hidden; background: #746956; }
+.category-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+.category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.detail-page { padding-block: clamp(1.8rem, 4vw, 3.4rem); }
+.product-page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.5rem clamp(1.5rem, 5vw, 5.5rem);
+}
+
+.product-page-copy h1 { font-size: clamp(2.65rem, 6.4vw, 6.2rem); margin-block: .55rem .75rem; }
+.product-page-copy > p:not(.kicker) { max-width: 48ch; }
+.product-page-price { font-size: 1.55rem; font-weight: 760; margin-bottom: .85rem; }
+.piece-facts { border-block: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: .9rem 0; margin: 1.25rem 0; }
+.piece-facts dt { font-size: .9rem; color: var(--muted); }
+.piece-facts dd { margin: .2rem 0 0; font-weight: 650; }
+.detail-page-link { display: inline-flex; align-items: center; min-height: 42px; text-underline-offset: .25em; }
+.detail-notes, .help-hub {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem clamp(1rem, 4vw, 3rem);
+  padding-bottom: var(--editorial-gap);
+}
+
+.detail-notes > article, .help-hub > article, .help-guide > *, .faq-list > details { border-top: 1px solid var(--line); padding: 1rem 0; }
+.detail-notes h2, .help-hub h2, .help-guide h2 { font-size: clamp(1.2rem, 2.9vw, 1.9rem); line-height: 1.17; letter-spacing: -.04em; margin-bottom: .45rem; }
+.detail-notes p, .help-hub p, .help-guide p { color: var(--muted); }
+.inline-link-list { padding: 0; margin: 0; list-style: none; }
+.inline-link-list a, .detail-notes a { display: inline-flex; align-items: center; min-height: 36px; text-underline-offset: .24em; }
+.individual-film { padding-top: 0; }
+.individual-film .interior-heading > p, .individual-film .breadcrumbs { color: #e0ded2; }
+.individual-film + .detail-notes { padding-top: 2rem; }
+.film-page-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: .9rem; text-underline-offset: .23em; }
+.film-page-link:hover { color: var(--ink); }
+.help-hub .button, .help-guide .button { margin-top: .95rem; }
+.help-guide, .faq-list { max-width: 55rem; padding-bottom: var(--editorial-gap); }
+.help-guide ol { padding-left: 1.3rem; margin: .6rem 0 0; }
+.help-guide li + li { margin-top: .35rem; }
+.faq-list > details { padding: 0; }
+.faq-list > details:last-child { border-bottom: 1px solid var(--line); }
+.faq-list summary { cursor: pointer; font-size: 1.15rem; font-weight: 680; padding: 1rem .2rem; }
+.faq-list details p { padding: 0 .2rem 1.2rem; max-width: 67ch; color: var(--muted); }
+
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal].is-visible { animation: editorial-enter .6s cubic-bezier(.2, .68, .28, 1) both; }
   .film-card:nth-child(3n + 2).is-visible { animation-delay: .06s; }
   .film-card:nth-child(3n).is-visible { animation-delay: .12s; }
-  .lookbook-heading, .studio-heading { animation: editorial-enter .55s ease-out both; }
-  .hero-visual, .studio-banner { animation: image-enter .85s cubic-bezier(.15, .65, .24, 1) both; }
+  .lookbook-heading, .studio-heading, .interior-heading > h1, .product-page-copy { animation: editorial-enter .55s ease-out both; }
+  .hero-visual, .studio-banner, .category-photo img { animation: image-enter .85s cubic-bezier(.15, .65, .24, 1) both; }
   @keyframes editorial-enter {
     from { opacity: .45; transform: translateY(15px); }
     to { opacity: 1; transform: translateY(0); }
@@ -151,6 +220,7 @@
   .feature-film, .look, .studio-heading { grid-template-columns: 1fr; }
   .look-alternate img { grid-column: 1; grid-row: auto; }
   .film-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 540px) {
@@ -162,4 +232,6 @@
   .film-play { width: 2.2rem; height: 2.2rem; bottom: .45rem; right: .45rem; }
   .film-cards { gap: 1.15rem .7rem; }
   .related-strip { flex-wrap: wrap; }
+  .product-page-grid, .detail-notes, .help-hub { grid-template-columns: 1fr; }
+  .category-grid .featured-product:last-child:nth-child(3) { grid-column: auto; max-width: none; }
 }

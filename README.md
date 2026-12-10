@@ -3,8 +3,11 @@
 Boutique de marque en français. Le nom ATELIER 01, les pièces et les prix en dirhams servent à la démonstration.
 
 - **Collection** propose la recherche, les catégories, le tri par prix, les fiches partageables et le panier. Un lien comme `collection.html?produit=tee-trame` ouvre directement une fiche.
-- **Lookbook** réunit six clips muets. Un lien comme `lookbook.html?film=heure-bleue` sélectionne un clip dans le lecteur.
+- **Lookbook** réunit six clips muets, chacun avec une page dédiée et des liens vers les pièces. Un lien comme `lookbook.html?film=heure-bleue` sélectionne un clip dans le lecteur commun.
 - **Le studio** présente deux silhouettes et renvoie vers les pièces correspondantes. Les textes de marque et les noms de produit viennent du catalogue.
+- **Aide** propose le guide des tailles et les réponses sur le panier et la livraison.
+
+Les rayons Vêtements et Accessoires, les quatre pages de pièces, les six pages de films et les trois pages d’aide sont générés par `node build-pages.mjs`. Les fichiers HTML générés font partie du dépôt pour permettre leur publication directe. Les contenus éditoriaux et les correspondances entre films et pièces se trouvent dans `docs/assets/pages-data.mjs`.
 
 Les pages publiques utilisent du HTML, du CSS et des modules JavaScript natifs. GitHub Pages sert `docs/`. Sur le serveur Node.js, les mêmes pages chargent le catalogue publié et le panier appelle le serveur de commandes. Les trois nouveaux films peuvent être régénérés avec FFmpeg et `node build-lookbook.mjs`.
 
