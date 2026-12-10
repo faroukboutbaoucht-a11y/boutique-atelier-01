@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Parcourez la collection ATELIER 01, filtrez les pièces et composez votre panier.">
+  <meta name="boutique-runtime" content="preview">
+  <meta name="theme-color" content="#f5f1e7">
+  <title>ATELIER 01 — Collection</title>
+  <link rel="stylesheet" href="./assets/shop.css?v=7">
+  <link rel="stylesheet" href="./assets/editorial.css?v=7">
+  <script type="module" src="./assets/shop.mjs?v=7"></script>
+</head>
+<body data-page="collection" data-page-title="Collection">
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="frame topbar">
+      <a href="./" class="wordmark" data-wordmark aria-label="ATELIER 01, accueil">ATELIER<span>01</span></a>
+      <nav aria-label="Navigation principale"><a href="./collection.html" aria-current="page">Collection</a><a href="./lookbook.html">Lookbook</a><a href="./studio.html">Le studio</a></nav>
+      <div class="nav-actions"><button type="button" class="search-button" id="find" aria-label="Chercher un produit"><span aria-hidden="true"></span></button><button type="button" id="open-cart" class="cart-toggle" aria-haspopup="dialog">Panier <span id="cart-count">0</span></button></div>
+    </div>
+  </header>
+  <main id="contenu" tabindex="-1">
+    <section class="frame collection" id="collection" aria-labelledby="collection-title">
+      <div class="section-heading"><h1 id="collection-title" tabindex="-1">La collection</h1><p id="demo-notice" class="demo-notice">Catalogue de démonstration</p></div>
+      <div class="toolbar">
+        <div class="filters" aria-label="Catégories" id="filters"></div>
+        <div class="catalogue-controls">
+          <label class="search-field" for="search"><span class="magnifier" aria-hidden="true"></span><span class="sr-only">Chercher une pièce</span><input type="search" id="search" placeholder="Chercher une pièce" autocomplete="off"></label>
+          <label class="sort-field"><span class="sr-only">Trier les pièces</span><select id="sort"><option value="featured">Par défaut</option><option value="low">Prix croissant</option><option value="high">Prix décroissant</option></select></label>
+        </div>
+      </div>
+      <p class="collection-status" id="collection-status" role="status"></p>
+      <div class="product-grid" id="products"></div>
+    </section>
+    <aside class="frame related-strip" aria-labelledby="related-title"><div><h2 id="related-title">Les pièces portées</h2><p>Retrouve les vêtements et accessoires dans les films de la collection.</p></div><a class="button outline" href="./lookbook.html">Voir le lookbook</a></aside>
+  </main>
+  <footer><div class="frame footer-inner editorial-footer">
+    <a href="./" class="wordmark" data-wordmark aria-label="ATELIER 01, accueil">ATELIER<span>01</span></a>
+    <nav aria-label="Navigation de pied de page"><a href="./collection.html">Collection</a><a href="./lookbook.html">Lookbook</a><a href="./studio.html">Le studio</a></nav>
+    <a href="./vendeur.html" class="footer-action">Espace vendeur</a>
+  </div></footer>
+  <dialog class="drawer" id="detail" aria-labelledby="detail-title">
+    <div class="dialog-head"><h2 id="detail-title">La pièce</h2><form method="dialog"><button class="icon close" aria-label="Fermer la fiche">×</button></form></div>
+    <div class="dialog-body" id="detail-body"></div>
+  </dialog>
+
+  <dialog class="drawer" id="cart" aria-labelledby="cart-title">
+    <div class="dialog-head"><h2 id="cart-title" tabindex="-1">Mon panier</h2><form method="dialog"><button class="icon close" aria-label="Fermer le panier">×</button></form></div>
+    <div class="dialog-body">
+      <ol class="cart-steps" id="cart-steps" aria-label="Étapes de la commande" hidden>
+        <li id="step-cart" aria-current="step"><span aria-hidden="true">1</span> Panier</li>
+        <li id="step-delivery"><span aria-hidden="true">2</span> Livraison</li>
+      </ol>
+      <div id="cart-items"><div id="cart-lines"></div><button id="empty-browse" type="button" class="button light" hidden>Voir la collection</button></div>
+      <div class="cart-bottom" id="cart-bottom" hidden>
+        <div class="cart-total"><span>Sous-total</span><strong id="cart-price"></strong></div>
+        <button class="button primary wide" id="checkout-start" type="button">Passer à la livraison</button>
+        <form id="checkout-form" method="post" action="/api/orders" aria-describedby="checkout-note" hidden>
+          <fieldset class="checkout-fields">
+            <legend>Coordonnées de livraison</legend>
+            <p id="checkout-note">Démo. Utilise des coordonnées fictives pour tester l’envoi.</p>
+            <div class="checkout-grid">
+              <label class="full-row">Nom complet<input name="name" autocomplete="shipping name" maxlength="90" required></label>
+              <label>E-mail<input name="email" type="email" autocomplete="shipping email" maxlength="254" required></label>
+              <label>Téléphone<input name="phone" type="tel" autocomplete="shipping tel" maxlength="24" required></label>
+              <label class="full-row">Adresse<textarea name="address" autocomplete="shipping street-address" maxlength="240" rows="2" required></textarea></label>
+              <label>Ville<input name="city" autocomplete="shipping address-level2" maxlength="90" required></label>
+              <label>Code postal (facultatif)<input name="postalCode" autocomplete="shipping postal-code" maxlength="20"></label>
+              <label class="full-row">Instructions de livraison (facultatif)<textarea name="notes" maxlength="300" rows="2"></textarea></label>
+            </div>
+          </fieldset>
+          <button class="button primary wide" id="checkout-button" type="submit">Simuler l’envoi</button>
+          <button class="text-button" id="checkout-back" type="button">Revenir à mon panier</button>
+        </form>
+      </div>
+      <p id="cart-status" class="dialog-message" role="status"></p>
+    </div>
+  </dialog>
+
+  <template id="product-template">
+    <article class="product">
+      <button type="button" class="product-preview" aria-haspopup="dialog">
+        <span class="product-visual" role="img"></span>
+        <span class="product-open" aria-hidden="true">↗</span>
+        <span class="product-meta"><span class="product-name"></span><strong class="price"></strong><span class="product-colour"></span></span>
+      </button>
+    </article>
+  </template>
+</body>
+</html>

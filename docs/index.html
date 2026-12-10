@@ -3,24 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ATELIER 01. Une vitrine de marque indépendante avec une collection streetwear, un panier et un espace vendeur.">
+  <meta name="description" content="Découvrez la collection streetwear ATELIER 01, les films du lookbook et les silhouettes du studio.">
   <meta name="boutique-runtime" content="preview">
-  <meta name="theme-color" content="#141412">
-  <title>ATELIER 01 — Boutique</title>
-  <link rel="stylesheet" href="./assets/shop.css?v=6">
-  <script type="module" src="./assets/shop.mjs?v=6"></script>
+  <meta name="theme-color" content="#f5f1e7">
+  <title>ATELIER 01 — Boutique streetwear</title>
+  <link rel="stylesheet" href="./assets/shop.css?v=7">
+  <link rel="stylesheet" href="./assets/editorial.css?v=7">
+  <script type="module" src="./assets/site.mjs?v=7"></script>
 </head>
-<body>
-  <a class="skip" href="#collection">Aller à la collection</a>
+<body data-page="home" data-page-title="Boutique streetwear">
+  <a class="skip" href="#contenu">Aller au contenu</a>
   <header class="site-header">
     <div class="frame topbar">
-      <a href="#accueil" class="wordmark" data-wordmark aria-label="Atelier 01, accueil">ATELIER<span>01</span></a>
-      <nav aria-label="Navigation principale"><a href="#collection">Collection</a><a href="#films">Films</a><a href="#studio">Le studio</a></nav>
-      <div class="nav-actions"><button type="button" class="search-button" id="find" aria-label="Chercher un produit"><span aria-hidden="true"></span></button><button type="button" id="open-cart" class="cart-toggle" aria-haspopup="dialog">Panier <span id="cart-count">0</span></button></div>
+      <a href="./" class="wordmark" data-wordmark aria-label="ATELIER 01, accueil">ATELIER<span>01</span></a>
+      <nav aria-label="Navigation principale"><a href="./collection.html">Collection</a><a href="./lookbook.html">Lookbook</a><a href="./studio.html">Le studio</a></nav>
+      <div class="nav-actions"><a href="./collection.html?panier=1" class="cart-toggle cart-link">Panier</a></div>
     </div>
   </header>
-
-  <main id="accueil">
+  <main id="contenu" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-visual" aria-hidden="true"></div>
       <div class="frame hero-content">
@@ -28,102 +28,36 @@
           <p class="kicker" id="hero-label">COLLECTION STREETWEAR</p>
           <h1 id="hero-title">En tenue<br>pour la rue.</h1>
           <p id="hero-summary">Des coupes amples, des matières texturées et des tons faciles à associer.</p>
-          <div class="hero-actions"><a href="#collection" class="button primary">Explorer la collection <span aria-hidden="true">↗</span></a><a href="#films" class="hero-text-link"><span class="play-icon" aria-hidden="true"></span> Voir les films</a></div>
+          <div class="hero-actions"><a href="./collection.html" class="button primary">Explorer la collection</a><a href="./lookbook.html" class="hero-text-link"><span class="play-icon" aria-hidden="true"></span> Voir les films</a></div>
         </div>
         <span class="hero-credit" id="hero-credit">ATELIER 01 / LOOKBOOK</span>
       </div>
     </section>
 
-    <section class="frame collection" id="collection" aria-labelledby="collection-title">
-      <div class="section-heading"><h2 id="collection-title" tabindex="-1">La collection</h2><p id="demo-notice" class="demo-notice">Catalogue de démonstration</p></div>
-      <div class="toolbar">
-        <div class="filters" aria-label="Catégories" id="filters"></div>
-        <div class="catalogue-controls">
-          <label class="search-field" for="search"><span class="magnifier" aria-hidden="true"></span><span class="sr-only">Chercher une pièce</span><input type="search" id="search" placeholder="Chercher une pièce" autocomplete="off"></label>
-          <label class="sort-field"><span class="sr-only">Trier les pièces</span><select id="sort"><option value="featured">Par défaut</option><option value="low">Prix croissant</option><option value="high">Prix décroissant</option></select></label>
-        </div>
+    <section class="frame home-collection editorial-section" id="collection" aria-labelledby="collection-title">
+      <div class="section-heading"><h2 id="collection-title">La collection</h2><a href="./collection.html" class="button outline">Tout voir</a></div>
+      <div id="featured-products" class="featured-grid"></div>
+      <noscript><a href="./collection.html">Ouvrir le catalogue</a></noscript>
+    </section>
+
+    <section class="home-film editorial-section" id="films" aria-labelledby="films-title">
+      <div class="frame feature-film">
+        <div class="feature-film-copy" data-reveal><p class="kicker">LOOKBOOK</p><h2 id="films-title">Casablanca,<br>en mouvement.</h2><p>Du béton en plein soleil au parking à l’heure bleue. Six films courts pour voir les pièces selon le cadrage et la lumière.</p><a href="./lookbook.html" class="button primary"><span class="play-icon" aria-hidden="true"></span> Ouvrir le lookbook</a></div>
+        <a href="./lookbook.html?film=casablanca" class="feature-film-link" aria-label="Voir Casablanca, en mouvement"><img src="./assets/film-casablanca.jpg" width="720" height="404" decoding="async" loading="lazy" alt=""><span class="film-play" aria-hidden="true"></span></a>
       </div>
-      <p class="collection-status" id="collection-status" role="status"></p>
-      <div class="product-grid" id="products"></div>
     </section>
 
     <section id="studio" class="studio" aria-labelledby="studio-title">
       <div class="studio-inner">
-        <div class="studio-visual"><img src="./assets/studio.jpg" alt="Deux silhouettes streetwear, en tee-shirt ivoire et casquette olive, dans une rue ensoleillée" width="1440" height="960" loading="lazy" decoding="async"></div>
-        <div class="studio-copy"><p class="kicker">LE STUDIO</p><h2 id="studio-title">L’idée derrière la collection.</h2><p id="studio-copy">ATELIER 01 explore un vestiaire urbain facile à porter. Un sweat ample, un tee-shirt épais et deux accessoires suffisent pour composer plusieurs silhouettes.</p><a href="#collection" class="button studio-link">Voir les pièces <span aria-hidden="true">↗</span></a></div>
+        <div class="studio-visual"><img src="./assets/studio.jpg" alt="Deux silhouettes streetwear dans une rue ensoleillée" width="1440" height="960" loading="lazy" decoding="async"></div>
+        <div class="studio-copy" data-reveal><p class="kicker">LE STUDIO</p><h2 id="studio-title">L’idée derrière la collection.</h2><p id="studio-copy">ATELIER 01 explore un vestiaire urbain facile à porter.</p><a href="./studio.html" class="button studio-link">Découvrir le studio</a></div>
       </div>
     </section>
-
-    <section id="films" class="films" aria-labelledby="films-title">
-      <div class="frame">
-        <div class="section-heading"><div><p class="kicker">LOOKBOOK</p><h2 id="films-title">La collection en mouvement.</h2></div></div>
-        <div class="film-grid">
-          <figure class="film" data-reveal>
-            <video aria-labelledby="film-rue-title" aria-describedby="film-rue-caption" controls playsinline preload="none" poster="./assets/film-rue.jpg"><source src="./assets/film-rue.mp4" type="video/mp4">Ton navigateur ne peut pas lire cette vidéo.</video>
-            <figcaption><h3 id="film-rue-title">En tenue pour la rue</h3><p id="film-rue-caption">Un plan qui se rapproche du sweat noir et du cargo olive, dans la lumière de fin de journée.</p></figcaption>
-          </figure>
-          <figure class="film" data-reveal>
-            <video aria-labelledby="film-coupes-title" aria-describedby="film-coupes-caption" controls playsinline preload="none" poster="./assets/film-coupes.jpg"><source src="./assets/film-coupes.mp4" type="video/mp4">Ton navigateur ne peut pas lire cette vidéo.</video>
-            <figcaption><h3 id="film-coupes-title">Coupes et matières</h3><p id="film-coupes-caption">Deux plans rapprochés sur le molleton du Sweat Brut et le jersey ivoire du Tee Trame.</p></figcaption>
-          </figure>
-          <figure class="film" data-reveal>
-            <video aria-labelledby="film-accessoires-title" aria-describedby="film-accessoires-caption" controls playsinline preload="none" poster="./assets/film-accessoires.jpg"><source src="./assets/film-accessoires.mp4" type="video/mp4">Ton navigateur ne peut pas lire cette vidéo.</video>
-            <figcaption><h3 id="film-accessoires-title">Les accessoires</h3><p id="film-accessoires-caption">La casquette olive et le sac noir en toile, filmés de près.</p></figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
   </main>
-
-  <footer><div class="frame footer-inner"><a href="#accueil" class="wordmark" data-wordmark aria-label="Atelier 01, accueil">ATELIER<span>01</span></a><a href="./vendeur.html" id="owner-open" class="footer-action">Espace vendeur</a></div></footer>
-
-  <dialog class="drawer" id="detail" aria-labelledby="detail-title">
-    <div class="dialog-head"><h2 id="detail-title">La pièce</h2><form method="dialog"><button class="icon close" aria-label="Fermer la fiche">×</button></form></div>
-    <div class="dialog-body" id="detail-body"></div>
-  </dialog>
-
-  <dialog class="drawer" id="cart" aria-labelledby="cart-title">
-    <div class="dialog-head"><h2 id="cart-title" tabindex="-1">Mon panier</h2><form method="dialog"><button class="icon close" aria-label="Fermer le panier">×</button></form></div>
-    <div class="dialog-body">
-      <ol class="cart-steps" id="cart-steps" aria-label="Étapes de la commande" hidden>
-        <li id="step-cart" aria-current="step"><span aria-hidden="true">1</span> Panier</li>
-        <li id="step-delivery"><span aria-hidden="true">2</span> Livraison</li>
-      </ol>
-      <div id="cart-items"><div id="cart-lines"></div><button id="empty-browse" type="button" class="button light" hidden>Voir la collection</button></div>
-      <div class="cart-bottom" id="cart-bottom" hidden>
-        <div class="cart-total"><span>Sous-total</span><strong id="cart-price"></strong></div>
-        <button class="button primary wide" id="checkout-start" type="button">Passer à la livraison</button>
-        <form id="checkout-form" method="post" action="/api/orders" aria-describedby="checkout-note" hidden>
-          <fieldset class="checkout-fields">
-            <legend>Coordonnées de livraison</legend>
-            <p id="checkout-note">Démo. Utilise des coordonnées fictives pour tester l’envoi.</p>
-            <div class="checkout-grid">
-              <label class="full-row">Nom complet<input name="name" autocomplete="shipping name" maxlength="90" required></label>
-              <label>E-mail<input name="email" type="email" autocomplete="shipping email" maxlength="254" required></label>
-              <label>Téléphone<input name="phone" type="tel" autocomplete="shipping tel" maxlength="24" required></label>
-              <label class="full-row">Adresse<textarea name="address" autocomplete="shipping street-address" maxlength="240" rows="2" required></textarea></label>
-              <label>Ville<input name="city" autocomplete="shipping address-level2" maxlength="90" required></label>
-              <label>Code postal (facultatif)<input name="postalCode" autocomplete="shipping postal-code" maxlength="20"></label>
-              <label class="full-row">Instructions de livraison (facultatif)<textarea name="notes" maxlength="300" rows="2"></textarea></label>
-            </div>
-          </fieldset>
-          <button class="button primary wide" id="checkout-button" type="submit">Simuler l’envoi</button>
-          <button class="text-button" id="checkout-back" type="button">Revenir à mon panier</button>
-        </form>
-      </div>
-      <p id="cart-status" class="dialog-message" role="status"></p>
-    </div>
-  </dialog>
-
-  <template id="product-template">
-    <article class="product">
-      <button type="button" class="product-preview" aria-haspopup="dialog">
-        <span class="product-visual" role="img"></span>
-        <span class="product-open" aria-hidden="true">↗</span>
-        <span class="product-meta"><span class="product-name"></span><strong class="price"></strong><span class="product-colour"></span></span>
-      </button>
-    </article>
-  </template>
+  <footer><div class="frame footer-inner editorial-footer">
+    <a href="./" class="wordmark" data-wordmark aria-label="ATELIER 01, accueil">ATELIER<span>01</span></a>
+    <nav aria-label="Navigation de pied de page"><a href="./collection.html">Collection</a><a href="./lookbook.html">Lookbook</a><a href="./studio.html">Le studio</a></nav>
+    <a href="./vendeur.html" class="footer-action">Espace vendeur</a>
+  </div></footer>
 </body>
 </html>
