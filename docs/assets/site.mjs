@@ -1,4 +1,4 @@
-import { piecePages } from './pages-data.mjs?v=8';
+import { piecePages } from './pages-data.mjs?v=9';
 
 export const serverMode = document.querySelector('meta[name="boutique-runtime"]').content === 'server';
 const page = document.body.dataset.page;
@@ -12,18 +12,23 @@ export const cataloguePromise = fetch(serverMode ? '/api/catalogue' : catalogueF
 
 export function productLink(id) {
   if (Object.hasOwn(piecePages, id)) return new URL(`piece-${id}.html`, directory);
-  const url = new URL('collection.html', directory);
+  const url = new URL('produit.html', directory);
   url.searchParams.set('produit', id);
   return url;
 }
 
-export function paintVisual(node, product) {
+export function paintVisual(node, product, eager = false) {
   if (product.image) {
     node.dataset.custom = '';
-    node.style.setProperty('--item-image', `url(${JSON.stringify(product.image)})`);
+    const image = document.createElement('img');
+    image.src = product.image;
+    image.alt = '';
+    image.loading = eager ? 'eager' : 'lazy';
+    image.decoding = 'async';
+    node.replaceChildren(image);
   } else {
     delete node.dataset.custom;
-    node.style.removeProperty('--item-image');
+    node.replaceChildren();
     node.dataset.quadrant = product.quadrant;
   }
   node.setAttribute('aria-label', product.imageAlt || product.name);
@@ -94,19 +99,29 @@ function renderCategory(brand, category) {
 }
 
 function renderPiece(brand, product) {
+  const loading = document.getElementById('product-page-loading');
+  if (loading) loading.hidden = true;
   if (!product) {
     document.getElementById('product-page-detail').hidden = true;
-    document.querySelector('[data-product-related]').hidden = true;
+    const related = document.querySelector('[data-product-related]');
+    if (related) related.hidden = true;
     document.getElementById('product-unavailable').hidden = false;
     return;
   }
   document.title = `${brand.name} — ${product.name}`;
-  paintVisual(document.getElementById('page-product-image'), product);
+  paintVisual(document.getElementById('page-product-image'), product, true);
   const format = new Intl.NumberFormat(brand.locale, { style: 'currency', currency: brand.currency });
   for (const [field, value] of Object.entries({
     title: product.name, category: product.category, price: format.format(product.price / 100),
     description: product.description, colour: product.colour, sizes: product.sizes.join(' · '),
   })) document.getElementById(`page-product-${field}`).textContent = value;
+  const order = document.getElementById('page-product-order');
+  if (order) {
+    const url = new URL('collection.html', directory);
+    url.searchParams.set('produit', product.id);
+    order.href = url;
+  }
+  document.getElementById('product-page-detail').hidden = false;
 }
 
 if (page === 'home') {
@@ -121,6 +136,7 @@ cataloguePromise.then(brand => {
   const available = new Map(brand.products.map(product => [product.id, product]));
   if (document.body.dataset.category) renderCategory(brand, document.body.dataset.category);
   if (document.body.dataset.productId) renderPiece(brand, available.get(document.body.dataset.productId));
+  if (document.body.hasAttribute('data-dynamic-product')) renderPiece(brand, available.get(new URLSearchParams(location.search).get('produit')));
   for (const list of document.querySelectorAll('[data-live-pieces]')) {
     for (const link of list.querySelectorAll('[data-piece-link]')) {
       const product = available.get(link.dataset.pieceLink);
@@ -134,6 +150,17 @@ cataloguePromise.then(brand => {
 }).catch(() => {
   const grid = document.getElementById('featured-products');
   if (grid && page === 'home') grid.hidden = true;
+  const loading = document.getElementById('product-page-loading');
+  if (loading) loading.textContent = 'Le catalogue n’a pas pu être chargé. Réessaie dans un instant.';
+});
+
+const assistantTarget = document.querySelector('[data-assistant]');
+import('./assistant.mjs?v=9').then(({ setupAssistant }) => setupAssistant(assistantTarget, cataloguePromise, productLink)).catch(() => {
+  if (!assistantTarget) return;
+  const fallback = document.createElement('a');
+  fallback.href = './questions-frequentes.html';
+  fallback.textContent = 'Consulter les questions fréquentes';
+  assistantTarget.append(fallback);
 });
 
 if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {

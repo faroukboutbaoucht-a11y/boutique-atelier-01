@@ -6,7 +6,7 @@ const catalogue = JSON.parse(await readFile(new URL('assets/catalogue.json', dir
 const products = new Map(catalogue.products.map(product => [product.id, product]));
 const format = new Intl.NumberFormat(catalogue.locale, { currency: catalogue.currency, style: 'currency' });
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const productHref = id => Object.hasOwn(piecePages, id) ? `./piece-${id}.html` : `./collection.html?produit=${encodeURIComponent(id)}`;
+const productHref = id => Object.hasOwn(piecePages, id) ? `./piece-${id}.html` : `./produit.html?produit=${encodeURIComponent(id)}`;
 const wordmark = '<a href="./" class="wordmark" data-wordmark aria-label="ATELIER 01, accueil">ATELIER<span>01</span></a>';
 
 function navigation(active) {
@@ -25,8 +25,8 @@ function shell({ title, description, active, content, data = '' }) {
   <meta name="theme-color" content="#f5f1e7">
   <title>ATELIER 01 — ${escape(title)}</title>
   <link rel="stylesheet" href="./assets/shop.css?v=7">
-  <link rel="stylesheet" href="./assets/editorial.css?v=8">
-  <script type="module" src="./assets/site.mjs?v=8"></script>
+  <link rel="stylesheet" href="./assets/editorial.css?v=9">
+  <script type="module" src="./assets/site.mjs?v=9"></script>
 </head>
 <body data-page="edition" data-page-title="${escape(title)}"${data}>
   <a class="skip" href="#contenu">Aller au contenu</a>
@@ -79,7 +79,12 @@ for (const category of categories) {
     <section class="frame editorial-section" aria-labelledby="category-pieces">
       <div class="section-heading"><h2 id="category-pieces">Les pièces</h2></div>
       <div class="featured-grid category-grid" id="featured-products">
-${selected.map(product => `        <a class="featured-product" href="${productHref(product.id)}"><span class="product-visual" role="img" aria-label="${escape(product.imageAlt)}" data-quadrant="${escape(product.quadrant)}"></span><span class="featured-product-details"><strong>${escape(product.name)}</strong><span>${escape(format.format(product.price / 100))}</span></span></a>`).join('\n')}
+${selected.map(product => {
+  const visual = product.image
+    ? `<img class="catalogue-photo" src="${escape(product.image)}" alt="${escape(product.imageAlt)}" loading="lazy" decoding="async">`
+    : `<span class="product-visual" role="img" aria-label="${escape(product.imageAlt)}" data-quadrant="${escape(product.quadrant)}"></span>`;
+  return `        <a class="featured-product" href="${productHref(product.id)}">${visual}<span class="featured-product-details"><strong>${escape(product.name)}</strong><span>${escape(format.format(product.price / 100))}</span></span></a>`;
+}).join('\n')}
       </div>
       <p id="category-empty" hidden>Aucune pièce dans cette catégorie pour le moment.</p>
     </section>
@@ -92,7 +97,7 @@ for (const [id, spec] of Object.entries(piecePages)) {
   if (!product) throw Error(`Pièce introuvable dans le catalogue de démonstration : ${id}`);
   const category = categories.find(item => item.id === spec.category);
   const film = films.find(item => item.id === spec.film);
-  const other = catalogue.products.filter(item => item.category === product.category && item.id !== id).map(item => item.id);
+  const other = catalogue.products.filter(item => item.category === product.category && item.id !== id).slice(0, 3).map(item => item.id);
   pages.set(`piece-${id}`, shell({
     title: product.name, description: product.description, active: 'collection', data: ` data-product-id="${id}"`,
     content: `    <section class="frame detail-page">
@@ -147,7 +152,7 @@ pages.set('aide', shell({
     <div class="frame help-hub">
       <article><h2>Guide des tailles</h2><p>Mesure un vêtement à plat ou prends ton tour de tête pour comparer les modèles.</p><a class="button outline" href="./guide-des-tailles.html">Consulter le guide</a></article>
       <article><h2>Questions fréquentes</h2><p>Retrouve les réponses sur le panier, l’envoi et la disponibilité des pièces.</p><a class="button outline" href="./questions-frequentes.html">Lire les réponses</a></article>
-      <article><h2>Mon panier</h2><p>Vérifie les tailles et quantités choisies avant le formulaire de livraison.</p><a class="button outline" href="./collection.html?panier=1">Ouvrir mon panier</a></article>
+      <article><h2>Assistant boutique</h2><p>Pose une question sur une pièce, un prix, une taille ou la livraison.</p><a class="button primary" href="./assistant.html">Ouvrir l’assistant</a></article>
     </div>`,
 }));
 
@@ -176,6 +181,36 @@ pages.set('questions-frequentes', shell({
   content: `${pageHeading('Questions fréquentes', 'Le parcours d’achat et le fonctionnement de la démonstration.', crumbs(['Aide', 'aide']))}
     <div class="frame faq-list">
 ${questions.map(([question, answer]) => `      <details><summary>${escape(question)}</summary><p>${escape(answer)}</p></details>`).join('\n')}
+    </div>`,
+}));
+
+pages.set('produit', shell({
+  title: 'Fiche produit', description: 'Détail d’une pièce ATELIER 01, tailles proposées et ajout au panier.', active: 'collection', data: ' data-dynamic-product',
+  content: `    <section class="frame detail-page">
+      ${crumbs(['Collection', 'collection'])}
+      <div class="product-page-grid" id="product-page-detail" hidden>
+        <div class="product-visual" id="page-product-image" role="img"></div>
+        <div class="product-page-copy">
+          <p class="kicker" id="page-product-category"></p>
+          <h1 id="page-product-title"></h1>
+          <p class="product-page-price" id="page-product-price"></p>
+          <p id="page-product-description"></p>
+          <dl class="piece-facts"><div><dt>Couleur</dt><dd id="page-product-colour"></dd></div><div><dt>Tailles proposées</dt><dd id="page-product-sizes"></dd></div></dl>
+          <div class="interior-actions"><a class="button primary" id="page-product-order" href="./collection.html">Choisir une taille</a><a class="button outline" href="./guide-des-tailles.html">Guide des tailles</a></div>
+        </div>
+      </div>
+      <p id="product-page-loading" role="status">Chargement de la fiche…</p>
+      <p id="product-unavailable" hidden>Cette pièce est actuellement indisponible. <a href="./collection.html">Voir la collection</a></p>
+      <noscript><a href="./collection.html">Retrouver les pièces dans la collection</a></noscript>
+    </section>`,
+}));
+
+pages.set('assistant', shell({
+  title: 'Assistant boutique', description: 'Recherche et réponses sur le catalogue, les tailles, le panier et la livraison.', active: 'aide',
+  content: `${pageHeading('Assistant boutique', 'Pose une question sur les pièces, les tailles ou le parcours d’achat. Les réponses s’appuient sur le catalogue et l’aide de la boutique.', crumbs(['Aide', 'aide']))}
+    <div class="frame assistant-frame" data-assistant data-assistant-page>
+      <p>Tu peux essayer « Quel est le prix du Cargo Nuit ? » ou « Comment choisir ma taille ? »</p>
+      <noscript><p>L’assistant utilise JavaScript. <a href="./questions-frequentes.html">Lire les questions fréquentes</a>.</p></noscript>
     </div>`,
 }));
 

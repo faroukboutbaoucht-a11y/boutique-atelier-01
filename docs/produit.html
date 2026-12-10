@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Détail d’une pièce ATELIER 01, tailles proposées et ajout au panier.">
+  <meta name="boutique-runtime" content="preview">
+  <meta name="theme-color" content="#f5f1e7">
+  <title>ATELIER 01 — Fiche produit</title>
+  <link rel="stylesheet" href="./assets/shop.css?v=7">
+  <link rel="stylesheet" href="./assets/editorial.css?v=9">
+  <script type="module" src="./assets/site.mjs?v=9"></script>
+</head>
+<body data-page="edition" data-page-title="Fiche produit" data-dynamic-product>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="frame topbar">
+      <a href="./" class="wordmark" data-wordmark aria-label="ATELIER 01, accueil">ATELIER<span>01</span></a>
+      <nav aria-label="Navigation principale"><a href="./collection.html" aria-current="page">Collection</a><a href="./lookbook.html">Lookbook</a><a href="./studio.html">Le studio</a><a href="./aide.html">Aide</a></nav>
+      <div class="nav-actions"><a href="./collection.html?panier=1" class="cart-toggle cart-link">Panier</a></div>
+    </div>
+  </header>
+  <main id="contenu" tabindex="-1">
+    <section class="frame detail-page">
+      <nav class="breadcrumbs" aria-label="Fil d’Ariane"><a href="./">Accueil</a><a href="./collection.html">Collection</a></nav>
+      <div class="product-page-grid" id="product-page-detail" hidden>
+        <div class="product-visual" id="page-product-image" role="img"></div>
+        <div class="product-page-copy">
+          <p class="kicker" id="page-product-category"></p>
+          <h1 id="page-product-title"></h1>
+          <p class="product-page-price" id="page-product-price"></p>
+          <p id="page-product-description"></p>
+          <dl class="piece-facts"><div><dt>Couleur</dt><dd id="page-product-colour"></dd></div><div><dt>Tailles proposées</dt><dd id="page-product-sizes"></dd></div></dl>
+          <div class="interior-actions"><a class="button primary" id="page-product-order" href="./collection.html">Choisir une taille</a><a class="button outline" href="./guide-des-tailles.html">Guide des tailles</a></div>
+        </div>
+      </div>
+      <p id="product-page-loading" role="status">Chargement de la fiche…</p>
+      <p id="product-unavailable" hidden>Cette pièce est actuellement indisponible. <a href="./collection.html">Voir la collection</a></p>
+      <noscript><a href="./collection.html">Retrouver les pièces dans la collection</a></noscript>
+    </section>
+  </main>
+  <footer><div class="frame footer-inner editorial-footer">
+    <a href="./" class="wordmark" data-wordmark aria-label="ATELIER 01, accueil">ATELIER<span>01</span></a>
+    <nav aria-label="Navigation de pied de page"><a href="./collection.html">Collection</a><a href="./lookbook.html">Lookbook</a><a href="./studio.html">Le studio</a><a href="./aide.html">Aide</a></nav>
+    <a href="./vendeur.html" class="footer-action">Espace vendeur</a>
+  </div></footer>
+</body>
+</html>

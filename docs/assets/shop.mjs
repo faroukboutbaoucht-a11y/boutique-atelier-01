@@ -1,4 +1,4 @@
-import { cataloguePromise, paintVisual, productLink, serverMode } from './site.mjs?v=8';
+import { cataloguePromise, paintVisual, productLink, serverMode } from './site.mjs?v=9';
 
 const $ = id => document.getElementById(id);
 const currencyFallback = { locale: 'fr-MA', currency: 'MAD' };
@@ -8,6 +8,8 @@ const drawers = ['detail', 'cart'].map($);
 let catalogue;
 let stock = new Map();
 let category = '';
+const productsPerPage = 12;
+let productPage = 1;
 let cart = [];
 let capabilities = { orders: false };
 let checkoutId = null;
@@ -160,7 +162,7 @@ function productShare(product) {
 function showProduct(product) {
   $('detail-title').textContent = product.name;
   const visual = create('div', '', 'product-visual');
-  paintVisual(visual, product);
+  paintVisual(visual, product, true);
   visual.setAttribute('role', 'img');
   const picker = create('fieldset', '', 'size-picker');
   picker.append(create('legend', 'Taille'));
@@ -189,25 +191,35 @@ function showProduct(product) {
   const detail = create('div', '', 'product-detail-content');
   const pageUrl = productLink(product.id);
   detail.append(create('p', product.category, 'kicker'), create('p', price(product.price), 'detail-price'), create('p', `${product.colour}. ${product.description}`, 'detail-copy'), picker, add, status);
-  if (!pageUrl.search) {
-    const pageLink = create('a', 'Voir la page de la pièce', 'detail-page-link');
-    pageLink.href = pageUrl;
-    detail.append(pageLink);
-  }
+  const pageLink = create('a', 'Voir la page de la pièce', 'detail-page-link');
+  pageLink.href = pageUrl;
+  detail.append(pageLink);
   detail.append(productShare(product));
   $('detail-body').replaceChildren(visual, detail);
   popup('detail');
 }
 
 function renderProducts() {
-  const query = fold($('search').value.trim());
-  const matching = catalogue.products.filter(product => (!category || product.category === category) && fold(`${product.name} ${product.category} ${product.colour}`).includes(query));
+  const query = fold($('search').value.trim()).split(/\s+/).filter(Boolean);
+  const matching = catalogue.products.filter(product => {
+    if (category && product.category !== category) return false;
+    const entry = fold(`${product.name} ${product.category} ${product.colour} ${product.description}`);
+    return query.every(word => entry.includes(word));
+  });
   const order = $('sort').value;
   if (order === 'low') matching.sort((first, second) => first.price - second.price);
   if (order === 'high') matching.sort((first, second) => second.price - first.price);
   $('products').replaceChildren();
-  $('collection-status').textContent = matching.length === 0 ? 'Aucun produit trouvé.' : `${matching.length} ${matching.length === 1 ? 'pièce' : 'pièces'}`;
-  for (const product of matching) {
+  const pages = Math.max(1, Math.ceil(matching.length / productsPerPage));
+  productPage = Math.min(productPage, pages);
+  const offset = (productPage - 1) * productsPerPage;
+  const count = `${matching.length} ${matching.length === 1 ? 'pièce' : 'pièces'}`;
+  $('collection-status').textContent = matching.length === 0 ? 'Aucun produit trouvé.' : count;
+  $('pagination').hidden = pages < 2;
+  $('previous-products').disabled = productPage === 1;
+  $('next-products').disabled = productPage === pages;
+  $('page-status').textContent = `Page ${productPage} sur ${pages}`;
+  for (const product of matching.slice(offset, offset + productsPerPage)) {
     const card = $('product-template').content.cloneNode(true);
     const preview = card.querySelector('button');
     preview.addEventListener('click', () => showProduct(product));
@@ -229,6 +241,7 @@ function renderFilters() {
     button.setAttribute('aria-pressed', String(!name));
     button.addEventListener('click', () => {
       category = name;
+      productPage = 1;
       for (const item of $('filters').children) item.setAttribute('aria-pressed', String(item === button));
       renderProducts();
     });
@@ -247,8 +260,21 @@ async function api(path, data) {
 
 $('find').addEventListener('click', () => $('search').focus());
 $('checkout-form').addEventListener('input', () => { checkoutId = null; });
-$('search').addEventListener('input', () => { if (catalogue) renderProducts(); });
-$('sort').addEventListener('change', () => { if (catalogue) renderProducts(); });
+function resetProductPage() {
+  productPage = 1;
+  if (catalogue) renderProducts();
+}
+
+$('search').addEventListener('input', resetProductPage);
+$('sort').addEventListener('change', resetProductPage);
+for (const [id, direction] of [['previous-products', -1], ['next-products', 1]]) {
+  $(id).addEventListener('click', () => {
+    productPage += direction;
+    renderProducts();
+    $('collection-title').focus({ preventScroll: true });
+    $('collection').scrollIntoView();
+  });
+}
 $('open-cart').addEventListener('click', () => { $('cart-status').textContent = ''; openCart(); });
 $('checkout-start').addEventListener('click', () => {
   if (!cart.length) return;

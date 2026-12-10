@@ -19,3 +19,7 @@ Créer une photo de mode 3:2 dans une rue de Casablanca, à la lumière chaude d
   Créer une photo éditoriale 16:9 dans un parking brutaliste de Casablanca à l’heure bleue. Cadrer un modèle adulte en sweat charbon oversize et cargo olive, en mouvement. Éclairer l’épaule à l’ambre sur un décor bleuté et garder la texture du coton lisible. Sans logo ni texte.
 - Ivoire et toile noire. `docs/assets/editorial-detail.jpg`  
   Créer une photo de mode 16:9 d’une silhouette adulte cadrée du buste aux genoux, en tee-shirt écru ample et pantalon noir. Une main tient un sac en toile noire. Lumière de fin d’après-midi et ombres linéaires sur le béton. Montrer les plis et la trame du tissu. Sans logo ni texte.
+
+## Photos des 45 pièces
+
+Cinq planches ImageGen ont servi de base aux photos de produits `docs/assets/piece-*.jpg`. Chaque planche présente neuf produits en grille 3 × 3, photographiés de dessus sur un fond taupe clair. Chaque pièce est centrée seule dans sa case, avec une marge pour le recadrage. Les groupes couvrent les tee-shirts, les sweats et gilets, les pantalons et shorts, les casquettes et bonnets, puis les sacs et petits accessoires. Les fichiers JPEG contiennent une seule pièce par photo.

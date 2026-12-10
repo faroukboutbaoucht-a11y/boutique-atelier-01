@@ -1,13 +1,13 @@
 # ATELIER 01
 
-Boutique de marque en français. Le nom ATELIER 01, les pièces et les prix en dirhams servent à la démonstration.
+Boutique de marque en français avec 49 pièces. Le nom ATELIER 01, les produits illustrés et les prix en dirhams servent à la démonstration.
 
 - **Collection** propose la recherche, les catégories, le tri par prix, les fiches partageables et le panier. Un lien comme `collection.html?produit=tee-trame` ouvre directement une fiche.
 - **Lookbook** réunit six clips muets, chacun avec une page dédiée et des liens vers les pièces. Un lien comme `lookbook.html?film=heure-bleue` sélectionne un clip dans le lecteur commun.
 - **Le studio** présente deux silhouettes et renvoie vers les pièces correspondantes. Les textes de marque et les noms de produit viennent du catalogue.
-- **Aide** propose le guide des tailles et les réponses sur le panier et la livraison.
+- **Aide** propose le guide des tailles et les réponses sur le panier et la livraison. **Assistant** utilise un classifieur supervisé dans le navigateur pour repérer l’intention d’une question et chercher dans le catalogue. Il s’appuie sur des réponses prédéfinies pour les informations commerciales.
 
-Les rayons Vêtements et Accessoires, les quatre pages de pièces, les six pages de films et les trois pages d’aide sont générés par `node build-pages.mjs`. Les fichiers HTML générés font partie du dépôt pour permettre leur publication directe. Les contenus éditoriaux et les correspondances entre films et pièces se trouvent dans `docs/assets/pages-data.mjs`.
+Les rayons, les pages éditoriales de pièces et de films, l’aide et le gabarit `produit.html` sont générés par `node build-pages.mjs`. Chaque pièce a une adresse partageable, par exemple `produit.html?produit=cargo-nuit`. Les fichiers HTML générés font partie du dépôt pour permettre leur publication directe. Les contenus éditoriaux et les correspondances entre films et pièces figurent dans `docs/assets/pages-data.mjs`.
 
 Les pages publiques utilisent du HTML, du CSS et des modules JavaScript natifs. GitHub Pages sert `docs/`. Sur le serveur Node.js, les mêmes pages chargent le catalogue publié et le panier appelle le serveur de commandes. Les trois nouveaux films peuvent être régénérés avec FFmpeg et `node build-lookbook.mjs`.
 
