@@ -63,9 +63,20 @@ function renderHome(brand) {
   document.getElementById('hero-label').textContent = brand.hero.label;
   document.getElementById('hero-summary').textContent = brand.hero.summary;
   document.getElementById('hero-credit').textContent = brand.hero.credit;
-  if (brand.hero.image) document.documentElement.style.setProperty('--hero-image', `url(${JSON.stringify(brand.hero.image)})`);
-
-  renderFeatured(brand, brand.products.slice(0, 3));
+  if (brand.hero.image) {
+    const image = document.getElementById('home-hero-image');
+    image.src = brand.hero.image;
+    image.alt = '';
+  }
+  for (const count of document.querySelectorAll('[data-category-count]')) {
+    const quantity = brand.products.filter(product => product.category === count.dataset.categoryCount).length;
+    count.textContent = `${quantity} ${quantity === 1 ? 'pièce' : 'pièces'}`;
+  }
+  const selected = ['tee-maree', 'hoodie-piste', 'cargo-nuit', 'sac-escale'];
+  const available = new Map(brand.products.map(product => [product.id, product]));
+  const highlights = brand.example ? selected.map(id => available.get(id)).filter(Boolean) : [];
+  const remaining = brand.products.filter(product => !highlights.includes(product));
+  renderFeatured(brand, [...highlights, ...remaining].slice(0, 4));
 }
 
 function renderFeatured(brand, products) {

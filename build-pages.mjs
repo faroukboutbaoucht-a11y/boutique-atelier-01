@@ -10,7 +10,7 @@ const productHref = id => Object.hasOwn(piecePages, id) ? `./piece-${id}.html` :
 const wordmark = '<a href="./" class="wordmark" data-wordmark aria-label="ATELIER 01, accueil">ATELIER<span>01</span></a>';
 
 function navigation(active) {
-  return [['collection', 'Collection'], ['lookbook', 'Lookbook'], ['studio', 'Le studio'], ['aide', 'Aide']]
+  return '<a href="./">Accueil</a>' + [['collection', 'Collection'], ['lookbook', 'Lookbook'], ['studio', 'Le studio'], ['aide', 'Aide']]
     .map(([id, text]) => `<a href="./${id}.html"${id === active ? ' aria-current="page"' : ''}>${text}</a>`).join('');
 }
 
@@ -25,8 +25,8 @@ function shell({ title, description, active, content, data = '' }) {
   <meta name="theme-color" content="#f5f1e7">
   <title>ATELIER 01 — ${escape(title)}</title>
   <link rel="stylesheet" href="./assets/shop.css?v=7">
-  <link rel="stylesheet" href="./assets/editorial.css?v=9">
-  <script type="module" src="./assets/site.mjs?v=9"></script>
+  <link rel="stylesheet" href="./assets/editorial.css?v=10">
+  <script type="module" src="./assets/site.mjs?v=10"></script>
 </head>
 <body data-page="edition" data-page-title="${escape(title)}"${data}>
   <a class="skip" href="#contenu">Aller au contenu</a>

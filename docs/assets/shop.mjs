@@ -1,4 +1,4 @@
-import { cataloguePromise, paintVisual, productLink, serverMode } from './site.mjs?v=9';
+import { cataloguePromise, paintVisual, productLink, serverMode } from './site.mjs?v=10';
 
 const $ = id => document.getElementById(id);
 const currencyFallback = { locale: 'fr-MA', currency: 'MAD' };
