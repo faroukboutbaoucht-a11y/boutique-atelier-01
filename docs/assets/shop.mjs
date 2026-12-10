@@ -1,8 +1,9 @@
+import { cataloguePromise, paintVisual, productLink, serverMode } from './site.mjs?v=7';
+
 const $ = id => document.getElementById(id);
-const previewCatalogue = document.getElementById('embedded-catalogue');
-const serverMode = document.querySelector('meta[name="boutique-runtime"]').content === 'server';
 const currencyFallback = { locale: 'fr-MA', currency: 'MAD' };
-const cartKey = `atelier-cart:${location.pathname}`;
+const shopPath = new URL('./', location.href).pathname;
+const cartKey = `atelier-cart:${shopPath}`;
 const drawers = ['detail', 'cart'].map($);
 let catalogue;
 let stock = new Map();
@@ -28,27 +29,9 @@ function popup(id) {
   if (!$(id).open) $(id).showModal();
 }
 
-function paintVisual(node, product) {
-  if (product.image) {
-    node.dataset.custom = '';
-    node.style.setProperty('--item-image', `url(${JSON.stringify(product.image)})`);
-  } else node.dataset.quadrant = product.quadrant;
-  node.setAttribute('aria-label', product.imageAlt || product.name);
-  return node;
-}
-
-function getCatalogue() {
-  if (previewCatalogue) return JSON.parse(previewCatalogue.textContent);
-  if (serverMode) return api('catalogue');
-  return fetch(new URL('./catalogue.json', import.meta.url)).then(response => {
-    if (!response.ok) throw new Error('Catalogue indisponible.');
-    return response.json();
-  });
-}
-
 function loadCart() {
   try {
-    const data = JSON.parse(localStorage.getItem(cartKey) ?? '[]');
+    const data = JSON.parse(localStorage.getItem(cartKey) ?? localStorage.getItem(`atelier-cart:${shopPath}index.html`) ?? '[]');
     const seen = new Set();
     cart = Array.isArray(data) ? data.filter(line => {
       const product = stock.get(line?.id);
@@ -109,7 +92,8 @@ function renderCart() {
     count += line.quantity;
     total += product.price * line.quantity;
     const item = create('div', '', 'cart-line');
-    const visual = paintVisual(create('span', '', 'product-visual'), product);
+    const visual = create('span', '', 'product-visual');
+    paintVisual(visual, product);
     visual.setAttribute('aria-hidden', 'true');
     const label = create('div');
     label.append(create('strong', product.name, 'cart-name'), create('p', line.size === 'Unique' ? product.colour : `${product.colour} · ${line.size}`, 'cart-size'), quantityControl(line, product));
@@ -146,10 +130,7 @@ function openCart() {
 }
 
 function productShare(product) {
-  const url = new URL(location.href);
-  url.search = '';
-  url.hash = '';
-  url.searchParams.set('produit', product.id);
+  const url = productLink(product.id);
   const section = create('div', '', 'product-share');
   const copy = create('button', 'Copier le lien de la fiche', 'text-button');
   const field = create('label', 'Lien de la fiche');
@@ -178,7 +159,8 @@ function productShare(product) {
 
 function showProduct(product) {
   $('detail-title').textContent = product.name;
-  const visual = paintVisual(create('div', '', 'product-visual'), product);
+  const visual = create('div', '', 'product-visual');
+  paintVisual(visual, product);
   visual.setAttribute('role', 'img');
   const picker = create('fieldset', '', 'size-picker');
   picker.append(create('legend', 'Taille'));
@@ -231,21 +213,8 @@ function renderProducts() {
   }
 }
 
-function renderBrand() {
-  document.title = `${catalogue.name} — Boutique`;
-  for (const label of document.querySelectorAll('[data-wordmark]')) {
-    label.replaceChildren(create('span', catalogue.wordmark[0], 'wordmark-label'), create('span', catalogue.wordmark[1] ?? ''));
-    label.setAttribute('aria-label', `${catalogue.name}, accueil`);
-  }
-  $('hero-label').textContent = catalogue.hero.label;
-  $('hero-title').replaceChildren(document.createTextNode(catalogue.hero.title[0]));
-  if (catalogue.hero.title[1]) $('hero-title').append(create('br'), document.createTextNode(catalogue.hero.title[1]));
-  $('hero-summary').textContent = catalogue.hero.summary;
-  $('hero-credit').textContent = catalogue.hero.credit;
-  $('studio-title').textContent = catalogue.studio.title;
-  $('studio-copy').textContent = catalogue.studio.text;
+function renderFilters() {
   $('demo-notice').hidden = !catalogue.example;
-  if (catalogue.hero.image) document.documentElement.style.setProperty('--hero-image', `url(${JSON.stringify(catalogue.hero.image)})`);
 
   for (const name of ['', ...new Set(catalogue.products.map(product => product.category))]) {
     const button = create('button', name || 'Tout');
@@ -327,16 +296,18 @@ $('checkout-form').addEventListener('submit', async event => {
 });
 
 try {
-  catalogue = await getCatalogue();
+  catalogue = await cataloguePromise;
   stock = new Map(catalogue.products.map(product => [product.id, product]));
   money = new Intl.NumberFormat(catalogue.locale, { style: 'currency', currency: catalogue.currency });
-  renderBrand();
+  renderFilters();
   renderProducts();
   loadCart();
-  const linkedProduct = stock.get(new URLSearchParams(location.search).get('produit'));
-  if (linkedProduct) showProduct(linkedProduct);
 } catch { $('collection-status').textContent = 'La collection n’a pas pu être chargée.'; }
 renderCart();
+const initialQuery = new URLSearchParams(location.search);
+const linkedProduct = stock.get(initialQuery.get('produit'));
+if (linkedProduct) showProduct(linkedProduct);
+else if (initialQuery.get('panier') === '1') openCart();
 if (serverMode) {
   try { capabilities = await api('status'); }
   catch { /* Le catalogue et le panier restent utilisables. */ }
@@ -344,16 +315,3 @@ if (serverMode) {
 $('checkout-button').textContent = capabilities.orders ? 'Envoyer ma commande' : 'Simuler l’envoi';
 if (capabilities.orders) $('checkout-note').textContent = 'Tes coordonnées et ton panier sont envoyés au vendeur pour traiter ta commande.';
 
-const films = [...document.querySelectorAll('.film video')];
-for (const video of films) video.addEventListener('play', () => {
-  for (const other of films) if (other !== video && !other.paused) other.pause();
-});
-if ('IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) if (entry.isIntersecting) {
-      entry.target.classList.add('is-visible');
-      observer.unobserve(entry.target);
-    }
-  }, { threshold: 0.15 });
-  for (const card of document.querySelectorAll('[data-reveal]')) observer.observe(card);
-}

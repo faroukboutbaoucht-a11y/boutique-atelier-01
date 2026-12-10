@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Six courts films ATELIER 01 à Casablanca. Silhouettes, matières et accessoires.">
+  <meta name="boutique-runtime" content="preview">
+  <meta name="theme-color" content="#f5f1e7">
+  <title>ATELIER 01 — Lookbook</title>
+  <link rel="stylesheet" href="./assets/shop.css?v=7">
+  <link rel="stylesheet" href="./assets/editorial.css?v=7">
+  <script type="module" src="./assets/lookbook.mjs?v=7"></script>
+</head>
+<body data-page="lookbook" data-page-title="Lookbook">
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="frame topbar">
+      <a href="./" class="wordmark" data-wordmark aria-label="ATELIER 01, accueil">ATELIER<span>01</span></a>
+      <nav aria-label="Navigation principale"><a href="./collection.html">Collection</a><a href="./lookbook.html" aria-current="page">Lookbook</a><a href="./studio.html">Le studio</a></nav>
+      <div class="nav-actions"><a href="./collection.html?panier=1" class="cart-toggle cart-link">Panier</a></div>
+    </div>
+  </header>
+  <main id="contenu" tabindex="-1">
+    <section class="lookbook-hero" aria-labelledby="lookbook-title">
+      <div class="frame">
+        <div class="lookbook-heading"><h1 id="lookbook-title">Le lookbook</h1><p>Six films muets autour de la collection, montés à partir de visuels inspirés de Casablanca.</p></div>
+        <div class="lookbook-player" id="lecteur">
+          <video id="lookbook-video" controls playsinline preload="none" width="720" height="404" poster="./assets/film-casablanca.jpg" tabindex="0" aria-labelledby="current-film-title" aria-describedby="current-film-caption">
+            <source src="./assets/film-casablanca.mp4" type="video/mp4">
+            <a href="./assets/film-casablanca.mp4">Ouvrir la vidéo MP4</a>
+          </video>
+          <div class="player-caption"><div aria-live="polite" aria-atomic="true"><h2 id="current-film-title">Casablanca, en mouvement</h2><p id="current-film-caption">Extérieurs de Casablanca, couleurs naturelles et silhouettes amples au fil de la journée.</p></div><a href="./assets/film-casablanca.mp4" class="player-file" id="current-film-file">Ouvrir le MP4</a></div>
+        </div>
+      </div>
+    </section>
+    <section class="frame editorial-section film-library" aria-labelledby="library-title">
+      <div class="section-heading"><h2 id="library-title">Tous les films</h2></div>
+      <ul class="film-cards">
+        <li class="film-card" data-reveal>
+          <a class="film-card-link" href="./assets/film-casablanca.mp4" data-film="casablanca" data-title="Casablanca, en mouvement" data-caption="Extérieurs de Casablanca, couleurs naturelles et silhouettes amples au fil de la journée.">
+            <span class="film-card-image"><img src="./assets/film-casablanca.jpg" width="720" height="404" loading="lazy" decoding="async" alt=""><span class="film-play" aria-hidden="true"></span></span>
+            <span class="film-card-copy"><span class="film-theme">Silhouettes</span><strong>Casablanca, en mouvement</strong><span class="film-current" hidden>Dans le lecteur</span></span>
+          </a>
+        </li>
+        <li class="film-card" data-reveal>
+          <a class="film-card-link" href="./assets/film-heure-bleue.mp4" data-film="heure-bleue" data-title="L’heure bleue" data-caption="Un sweat charbon et un cargo olive dans la lumière froide d’un parking à la tombée du jour.">
+            <span class="film-card-image"><img src="./assets/film-heure-bleue.jpg" width="720" height="404" loading="lazy" decoding="async" alt=""><span class="film-play" aria-hidden="true"></span></span>
+            <span class="film-card-copy"><span class="film-theme">Silhouettes</span><strong>L’heure bleue</strong><span class="film-current" hidden>Dans le lecteur</span></span>
+          </a>
+        </li>
+        <li class="film-card" data-reveal>
+          <a class="film-card-link" href="./assets/film-ivoire.mp4" data-film="ivoire" data-title="Le grain de l’ivoire" data-caption="Du jersey ivoire à la toile noire, un montage de détails sur les plis, la maille et les anses.">
+            <span class="film-card-image"><img src="./assets/film-ivoire.jpg" width="720" height="404" loading="lazy" decoding="async" alt=""><span class="film-play" aria-hidden="true"></span></span>
+            <span class="film-card-copy"><span class="film-theme">Matières</span><strong>Le grain de l’ivoire</strong><span class="film-current" hidden>Dans le lecteur</span></span>
+          </a>
+        </li>
+        <li class="film-card" data-reveal>
+          <a class="film-card-link" href="./assets/film-rue.mp4" data-film="rue" data-title="En tenue pour la rue" data-caption="La silhouette au sweat noir et cargo olive se rapproche dans la lumière de fin de journée.">
+            <span class="film-card-image"><img src="./assets/film-rue.jpg" width="720" height="404" loading="lazy" decoding="async" alt=""><span class="film-play" aria-hidden="true"></span></span>
+            <span class="film-card-copy"><span class="film-theme">Silhouettes</span><strong>En tenue pour la rue</strong><span class="film-current" hidden>Dans le lecteur</span></span>
+          </a>
+        </li>
+        <li class="film-card" data-reveal>
+          <a class="film-card-link" href="./assets/film-coupes.mp4" data-film="coupes" data-title="Coupes et matières" data-caption="Le molleton du Sweat Brut et le jersey du Tee Trame vus de près.">
+            <span class="film-card-image"><img src="./assets/film-coupes.jpg" width="720" height="404" loading="lazy" decoding="async" alt=""><span class="film-play" aria-hidden="true"></span></span>
+            <span class="film-card-copy"><span class="film-theme">Matières</span><strong>Coupes et matières</strong><span class="film-current" hidden>Dans le lecteur</span></span>
+          </a>
+        </li>
+        <li class="film-card" data-reveal>
+          <a class="film-card-link" href="./assets/film-accessoires.mp4" data-film="accessoires" data-title="Les accessoires" data-caption="La casquette olive et le sac noir en toile, cadrés en détail.">
+            <span class="film-card-image"><img src="./assets/film-accessoires.jpg" width="720" height="404" loading="lazy" decoding="async" alt=""><span class="film-play" aria-hidden="true"></span></span>
+            <span class="film-card-copy"><span class="film-theme">Accessoires</span><strong>Les accessoires</strong><span class="film-current" hidden>Dans le lecteur</span></span>
+          </a>
+        </li>
+      </ul>
+    </section>
+    <aside class="frame related-strip" aria-labelledby="film-cta-title"><div><h2 id="film-cta-title">Retrouver les pièces</h2><p>Explore les vêtements et accessoires du lookbook dans la collection.</p></div><a class="button outline" href="./collection.html">Voir la collection</a></aside>
+  </main>
+  <footer><div class="frame footer-inner editorial-footer">
+    <a href="./" class="wordmark" data-wordmark aria-label="ATELIER 01, accueil">ATELIER<span>01</span></a>
+    <nav aria-label="Navigation de pied de page"><a href="./collection.html">Collection</a><a href="./lookbook.html">Lookbook</a><a href="./studio.html">Le studio</a></nav>
+    <a href="./vendeur.html" class="footer-action">Espace vendeur</a>
+  </div></footer>
+</body>
+</html>

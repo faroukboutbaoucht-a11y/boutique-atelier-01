@@ -1,6 +1,12 @@
 # ATELIER 01
 
-Boutique de marque en français avec recherche, catégories, tri par prix, fiches produits partageables, choix de taille, panier et formulaire de livraison. Le nom ATELIER 01, les pièces et les prix en dirhams servent à la démonstration. La section **Films** présente trois clips muets au format MP4 réalisés à partir des visuels du lookbook.
+Boutique de marque en français. Le nom ATELIER 01, les pièces et les prix en dirhams servent à la démonstration.
+
+- **Collection** propose la recherche, les catégories, le tri par prix, les fiches partageables et le panier. Un lien comme `collection.html?produit=tee-trame` ouvre directement une fiche.
+- **Lookbook** réunit six clips muets. Un lien comme `lookbook.html?film=heure-bleue` sélectionne un clip dans le lecteur.
+- **Le studio** présente deux silhouettes et renvoie vers les pièces correspondantes. Les textes de marque et les noms de produit viennent du catalogue.
+
+Les pages publiques utilisent du HTML, du CSS et des modules JavaScript natifs. GitHub Pages sert `docs/`. Sur le serveur Node.js, les mêmes pages chargent le catalogue publié et le panier appelle le serveur de commandes. Les trois nouveaux films peuvent être régénérés avec FFmpeg et `node build-lookbook.mjs`.
 
 ## Préparer ta marque dans l’espace vendeur
 

@@ -134,10 +134,12 @@ function cookie(request) {
 
 export async function createShop({ origin, dataDir, sendCode = null, sendOrder = null, ordersEnabled = false, clock = Date.now }) {
   const secure = new URL(origin).protocol === 'https:';
-  const source = await readFile(new URL('./docs/index.html', import.meta.url), 'utf8');
-  const index = source.replace('content="preview"', 'content="server"');
-  const sellerSource = await readFile(new URL('./docs/vendeur.html', import.meta.url), 'utf8');
-  const sellerPage = sellerSource.replace('content="preview"', 'content="server"');
+  const publicPages = new Map(await Promise.all(['index', 'collection', 'lookbook', 'studio', 'vendeur'].map(async name => {
+    const path = `/${name}.html`;
+    const source = await readFile(new URL(`./docs${path}`, import.meta.url), 'utf8');
+    return [path, source.replace('content="preview"', 'content="server"')];
+  })));
+  publicPages.set('/', publicPages.get('/index.html'));
   const initialCatalogue = JSON.parse(await readFile(new URL('./docs/assets/catalogue.json', import.meta.url), 'utf8'));
   let catalogue = await loadCatalogue(initialCatalogue, dataDir);
   let savingCatalogue = false;
@@ -310,9 +312,9 @@ export async function createShop({ origin, dataDir, sendCode = null, sendOrder =
       const path = new URL(request.url, origin).pathname;
       if (!path.startsWith('/api/')) {
         if (!['GET', 'HEAD'].includes(request.method)) fail(405, 'Méthode non autorisée.');
-        if (path === '/' || path === '/index.html' || path === '/vendeur.html') {
+        if (publicPages.has(path)) {
           response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-          response.end(request.method === 'HEAD' ? undefined : path === '/vendeur.html' ? sellerPage : index);
+          response.end(request.method === 'HEAD' ? undefined : publicPages.get(path));
           return;
         }
         const uploaded = mediaPath.test(path);

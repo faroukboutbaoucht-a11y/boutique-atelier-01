@@ -1,8 +1,8 @@
 # ATELIER 01 — Visuels de démonstration
 
-Les trois images ont été créées avec l’outil ImageGen intégré. Elles illustrent des produits fictifs.
+Les images ont été créées avec ImageGen. Elles illustrent des produits fictifs.
 
-Les trois films du lookbook ont été montés avec FFmpeg à partir de la couverture et de la planche de produits. Ils utilisent des mouvements de cadrage et, pour les vêtements et les accessoires, un fondu entre les deux plans. Les MP4 et leurs affiches se trouvent dans `docs/assets/` sous les noms `film-rue`, `film-coupes` et `film-accessoires`.
+Les six films du lookbook sont des montages FFmpeg d’images fixes, avec mouvements de cadrage, coupes et fondus. Les MP4 et leurs affiches se trouvent dans `docs/assets/`. Le script `build-lookbook.mjs` génère `film-casablanca`, `film-heure-bleue` et `film-ivoire` à partir des photos ci-dessous.
 
 - Héros de la boutique. `docs/assets/hero.jpg`  
   Use case: ads-marketing. Generate one landscape 3:2 editorial fashion photograph for an independent streetwear collection. Late-afternoon sun and deep shadows in a brutalist concrete parking structure in Casablanca. A stylish adult male model in a loose black heavy cotton hoodie, olive cargo trousers and plain low-top sneakers stands comfortably next to a squared concrete pillar, hands by his sides, looking off-camera. Place him in the right third, head fully visible, roughly three-quarter body. On the left, real dark charcoal concrete architecture and shadow provide quiet negative space for white browser typography. Contrasty analog 35mm texture, warm tobacco mid-tones, muted olive shadows. Premium real photography, understated streetwear, carefully tailored composition. No visible brands, graphics, words, watermarks, or overlays.
@@ -14,3 +14,8 @@ Les trois films du lookbook ont été montés avec FFmpeg à partir de la couver
 `docs/assets/studio.jpg`
 
 Créer une photo de mode 3:2 dans une rue de Casablanca, à la lumière chaude de fin de journée. Deux modèles adultes marchent devant des façades minérales. Le premier porte un tee-shirt ivoire ample et un pantalon noir. Le second porte une casquette olive et un sac noir en toile. Montrer le grain des tissus et garder la palette des autres images de la collection, avec des ombres olive et des tons pierre. Photo naturelle sans nom de marque, texte ni filigrane.
+
+- Heure bleue. `docs/assets/editorial-night.jpg`  
+  Créer une photo éditoriale 16:9 dans un parking brutaliste de Casablanca à l’heure bleue. Cadrer un modèle adulte en sweat charbon oversize et cargo olive, en mouvement. Éclairer l’épaule à l’ambre sur un décor bleuté et garder la texture du coton lisible. Sans logo ni texte.
+- Ivoire et toile noire. `docs/assets/editorial-detail.jpg`  
+  Créer une photo de mode 16:9 d’une silhouette adulte cadrée du buste aux genoux, en tee-shirt écru ample et pantalon noir. Une main tient un sac en toile noire. Lumière de fin d’après-midi et ombres linéaires sur le béton. Montrer les plis et la trame du tissu. Sans logo ni texte.
