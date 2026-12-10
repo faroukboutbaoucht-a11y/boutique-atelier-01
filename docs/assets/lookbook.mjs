@@ -1,4 +1,4 @@
-import './site.mjs?v=9';
+import './site.mjs?v=10';
 
 const player = document.getElementById('lookbook-video');
 const title = document.getElementById('current-film-title');
